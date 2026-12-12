@@ -1,0 +1,27 @@
+.modeOption {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  cursor: pointer;
+}
+.modeOption:has(input:checked) { border-color: var(--primary); background: var(--accent-softer); }
+.modeOption strong { display: block; color: var(--ink); font-size: 15px; }
+.live { padding: 14px; border-radius: 10px; background: var(--surface-sunken); border: 1px solid var(--line); white-space: pre-wrap; font-size: 15px; }
+.answer { display: grid; gap: 12px; }
+.summaryText { white-space: pre-wrap; line-height: 1.65; padding: 16px; border-radius: 10px; background: var(--surface-sunken); border: 1px solid var(--line); color: var(--ink); }
+.docBar { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-sunken); }
+.docName { font-weight: 600; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.turns { list-style: none; display: grid; gap: 16px; }
+.turn { display: grid; gap: 8px; }
+.q { justify-self: end; max-width: 85%; padding: 10px 14px; border-radius: 14px 14px 4px 14px; background: var(--primary); color: var(--on-primary); white-space: pre-wrap; }
+.a { max-width: 92%; padding: 12px 14px; border-radius: 14px 14px 14px 4px; background: var(--surface-sunken); border: 1px solid var(--line); color: var(--ink); white-space: pre-wrap; }
+.sources { margin-top: 8px; font-size: 14px; }
+.sources summary { cursor: pointer; color: var(--primary); font-weight: 600; }
+.sources blockquote { margin: 8px 0 0; padding: 8px 12px; border-left: 3px solid var(--line-strong); color: var(--text); white-space: normal; }
+.sources cite { display: block; font-style: normal; font-size: 12px; font-weight: 600; color: var(--muted); }
+.askRow { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: end; }
+.askRow textarea { min-height: 52px; }
+.turnNote { margin-top: 8px; font-size: 13px; color: var(--muted); white-space: normal; }

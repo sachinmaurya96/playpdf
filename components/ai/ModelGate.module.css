@@ -1,0 +1,22 @@
+.gate {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--surface-sunken);
+}
+.title { display: flex; gap: 8px; align-items: center; font-weight: 600; color: var(--ink); font-size: 15px; line-height: 1.4; }
+.title svg { color: var(--primary); flex: none; }
+.facts { display: grid; gap: 6px; margin: 0; font-size: 14px; }
+.facts div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+.facts div:last-child { border-bottom: 0; padding-bottom: 0; }
+.facts dt { color: var(--text); }
+.facts dd { margin: 0; color: var(--ink); font-weight: 600; }
+.privacy { display: flex; gap: 8px; align-items: flex-start; font-size: 14px; color: var(--ink); background: var(--accent-soft); padding: 10px 12px; border-radius: 8px; }
+.privacy svg { flex: none; margin-top: 2px; color: var(--primary); }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.note { font-size: 13px; color: var(--muted); line-height: 1.5; }
+.ready { display: flex; gap: 8px; align-items: center; font-size: 14px; color: var(--ink); padding: 10px 12px; border-radius: 8px; background: var(--success-soft); }
+.bar { height: 8px; border-radius: 99px; background: var(--surface-muted); overflow: hidden; }
+.bar span { display: block; height: 100%; background: var(--primary); transition: width 200ms var(--ease-standard); }

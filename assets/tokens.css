@@ -1,0 +1,33 @@
+/* Paper & Pine — semantic starter tokens. Verify contrast in actual UI. */
+:root {
+  color-scheme: light;
+  --canvas: #F7F6F1; --surface: #FFFFFF; --surface-muted: #EFEEE7;
+  --ink: #202C29; --text: #34443D; --muted: #59675F;
+  --line: #D9DED4; --control-line: #78867B;
+  --primary: #245E48; --primary-hover: #194A38; --on-primary: #FFFFFF;
+  --accent-soft: #E3EEE5; --focus: #276B50;
+  --danger: #A12F32; --danger-soft: #FBE9E6;
+  --warning: #80531B; --warning-soft: #FAEEDB;
+  --success: #245E48; --success-soft: #E3EEE5;
+  --font-ui: Inter, system-ui, -apple-system, sans-serif;
+  --font-display: 'Source Serif 4', Georgia, serif;
+  --radius-field: 6px; --radius-button: 10px; --radius-card: 14px; --radius-art: 20px;
+  --shadow-float: 0 12px 32px rgba(32,44,41,.10);
+  --ease-standard: cubic-bezier(.2,.7,.2,1);
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px;
+  --space-5: 20px; --space-6: 24px; --space-8: 32px; --space-10: 40px;
+  --space-12: 48px; --space-16: 64px; --space-20: 80px; --space-24: 96px;
+}
+[data-theme='dark'] {
+  color-scheme: dark;
+  --canvas: #18211E; --surface: #222D28; --surface-muted: #2C3931;
+  --ink: #F0F2E9; --text: #DCE5DA; --muted: #B0BDB1;
+  --line: #405046; --control-line: #899B8D;
+  --primary: #A4D2B1; --primary-hover: #BCE1C4; --on-primary: #182B20;
+  --accent-soft: #304B3B; --focus: #A4D2B1;
+  --danger: #FFB5AE; --danger-soft: #522C2B;
+  --warning: #F4CE95; --warning-soft: #473B2A;
+  --success: #A4D2B1; --success-soft: #304B3B;
+  --shadow-float: 0 12px 32px rgba(0,0,0,.25);
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; } }

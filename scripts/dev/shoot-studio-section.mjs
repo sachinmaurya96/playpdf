@@ -1,0 +1,10 @@
+import { chromium } from "@playwright/test";
+const [w] = process.argv.slice(2);
+const b = await chromium.launch();
+const p = await b.newPage({ viewport: { width: Number(w), height: 900 } });
+await p.goto("http://localhost:3217/", { waitUntil: "networkidle" });
+const sec = p.locator('section[aria-labelledby="studio-title"]');
+await sec.scrollIntoViewIfNeeded();
+await p.waitForTimeout(2200);
+await sec.screenshot({ path: `screenshots/landing-studio-${w}.png` });
+await b.close();

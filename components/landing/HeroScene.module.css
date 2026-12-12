@@ -1,0 +1,31 @@
+.hero { margin: 0; }
+.stage {
+  --glow: var(--surface);
+  position: relative;
+  aspect-ratio: 1 / 0.94;
+  border-radius: var(--radius-art);
+  overflow: hidden;
+  isolation: isolate;
+  background:
+    radial-gradient(70% 60% at 50% 46%, var(--glow), transparent 75%),
+    linear-gradient(170deg, var(--stage), var(--canvas));
+}
+:global([data-theme="dark"]) .stage { --glow: var(--surface-muted); }
+.canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 700ms var(--ease-standard);
+}
+.stage:not([data-mode="flat"]) .canvas { opacity: 1; }
+.fallback {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-content: center;
+  transition: opacity 600ms var(--ease-standard);
+}
+.fallback > figure { background: none; }
+.stage:not([data-mode="flat"]) .fallback { opacity: 0; }

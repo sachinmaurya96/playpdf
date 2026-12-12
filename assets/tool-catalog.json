@@ -1,0 +1,492 @@
+[
+  {
+    "name": "Merge PDF",
+    "slug": "merge-pdf",
+    "category": "Organize",
+    "phase": 1,
+    "engine": "pdf-lib",
+    "recipe": "Select 2+ PDFs, reorder files and optionally pages; load each, copy pages in chosen order to a new doc, save.",
+    "acceptance": "Reopen and check count=sum selected pages, order and render; outlines/forms may not carry over.",
+    "status": "planned"
+  },
+  {
+    "name": "Split PDF",
+    "slug": "split-pdf",
+    "category": "Organize",
+    "phase": 1,
+    "engine": "pdf-lib + ZIP",
+    "recipe": "Select PDF, choose ranges or every N pages; create a separate document for each group, ZIP multiple outputs.",
+    "acceptance": "Check page counts and exact source order; reject invalid ranges.",
+    "status": "planned"
+  },
+  {
+    "name": "Remove Pages",
+    "slug": "remove-pdf-pages",
+    "category": "Organize",
+    "phase": 1,
+    "engine": "pdf-lib",
+    "recipe": "Select thumbnails/ranges; confirm remaining count, remove descending indexes or copy kept pages; prevent empty output.",
+    "acceptance": "Check absent pages and retained order.",
+    "status": "planned"
+  },
+  {
+    "name": "Extract Pages",
+    "slug": "extract-pdf-pages",
+    "category": "Organize",
+    "phase": 1,
+    "engine": "pdf-lib + ZIP",
+    "recipe": "Choose pages and output as one file or individual files; copy selected pages in chosen order.",
+    "acceptance": "Check selection and count; no accidental originals modification.",
+    "status": "planned"
+  },
+  {
+    "name": "Organize PDF",
+    "slug": "organize-pdf",
+    "category": "Organize",
+    "phase": 1,
+    "engine": "pdf-lib + PDF.js",
+    "recipe": "Virtualized thumbnails; reorder, duplicate, rotate, remove via accessible controls; build page plan and copy in order.",
+    "acceptance": "Check unique page IDs, order, rotations and geometry; note bookmark/form limits.",
+    "status": "planned"
+  },
+  {
+    "name": "Scan to PDF",
+    "slug": "scan-to-pdf",
+    "category": "Organize",
+    "phase": 2,
+    "engine": "Camera/File API + Canvas + pdf-lib",
+    "recipe": "Capture or select images, manual crop/rotate, optional perspective/contrast, arrange, embed as pages; stop camera tracks.",
+    "acceptance": "Test permissions denied, image orientation, output dimensions; never auto-upload or claim automatic perfect deskew.",
+    "status": "planned"
+  },
+  {
+    "name": "Compress PDF",
+    "slug": "compress-pdf",
+    "category": "Optimize",
+    "phase": 2,
+    "engine": "QPDF WASM + optional raster rebuild",
+    "recipe": "Choose lossless structural rewrite or clearly marked lossy mode; optimize streams where supported; for raster mode render bounded DPI, JPEG quality, build new PDF.",
+    "acceptance": "Reopen, compare actual bytes, visual quality; if larger offer original; raster loses selectable text/forms/links/signatures; no guaranteed ratio.",
+    "status": "planned"
+  },
+  {
+    "name": "Repair PDF",
+    "slug": "repair-pdf",
+    "category": "Optimize",
+    "phase": 4,
+    "engine": "QPDF WASM verified recovery",
+    "recipe": "Parse damaged document, run supported recovery, show warnings, save recovered copy; no arbitrary command input.",
+    "acceptance": "Validate independently; do not promise all corruption repair; fail safely if wrapper cannot recover.",
+    "status": "planned"
+  },
+  {
+    "name": "OCR PDF",
+    "slug": "ocr-pdf",
+    "category": "Optimize",
+    "phase": 2,
+    "engine": "PDF.js + Tesseract.js + PDF engine",
+    "recipe": "Choose language/pages; render scan images at bounded DPI, OCR per page; construct searchable text layer aligned to image coordinates or export text separately.",
+    "acceptance": "Check known words, text selection geometry, reading order; do not label text-only output searchable PDF; gate invisible text layer fidelity.",
+    "status": "planned"
+  },
+  {
+    "name": "JPG to PDF",
+    "slug": "jpg-to-pdf",
+    "category": "Convert to PDF",
+    "phase": 1,
+    "engine": "pdf-lib + Canvas",
+    "recipe": "Select JPG/PNG, reorder, page size/orientation/margins, fit/contain; handle EXIF orientation, embed original bytes when safe.",
+    "acceptance": "Check page size/count/orientation; preserve aspect ratio and transparency where supported.",
+    "status": "planned"
+  },
+  {
+    "name": "Word to PDF",
+    "slug": "word-to-pdf",
+    "category": "Convert to PDF",
+    "phase": 4,
+    "engine": "LibreOffice WASM candidate",
+    "recipe": "Select DOCX/verified formats; consent to runtime download, isolate worker/filesystem, convert with explicit format, disable macros and external links.",
+    "acceptance": "Compare page layout/fonts/tables to reference; no perfect fidelity; gate on asset size, licensing, memory and headers.",
+    "status": "planned"
+  },
+  {
+    "name": "PowerPoint to PDF",
+    "slug": "powerpoint-to-pdf",
+    "category": "Convert to PDF",
+    "phase": 4,
+    "engine": "LibreOffice WASM candidate",
+    "recipe": "Select PPTX, convert slides to PDF in isolated worker; set slide/page options where supported.",
+    "acceptance": "Check slide count, fonts, charts; no animations or notes unless explicitly supported.",
+    "status": "planned"
+  },
+  {
+    "name": "Excel to PDF",
+    "slug": "excel-to-pdf",
+    "category": "Convert to PDF",
+    "phase": 4,
+    "engine": "LibreOffice WASM candidate",
+    "recipe": "Select XLSX, choose sheets/print ranges if verified; convert using page/print settings; no external link resolution.",
+    "acceptance": "Check sheets/print pagination, scaling, formulas, charts; warn layout changes.",
+    "status": "planned"
+  },
+  {
+    "name": "HTML to PDF",
+    "slug": "html-to-pdf",
+    "category": "Convert to PDF",
+    "phase": 2,
+    "engine": "Sanitizer + isolated rendering + jsPDF",
+    "recipe": "Accept pasted or local HTML; strip scripts, remote resources and unsafe CSS; preview and paginate local text/images; user print-to-PDF fallback explicitly labeled.",
+    "acceptance": "No arbitrary URL fetching; verify page breaks and text, disclose raster/print limitations.",
+    "status": "planned"
+  },
+  {
+    "name": "PDF to JPG",
+    "slug": "pdf-to-jpg",
+    "category": "Convert from PDF",
+    "phase": 1,
+    "engine": "PDF.js + Canvas + ZIP",
+    "recipe": "Choose pages, quality and resolution; render sequentially, encode JPEG with white background, ZIP or individual files.",
+    "acceptance": "Verify image count, dimensions, rotation and size; enforce pixel cap.",
+    "status": "planned"
+  },
+  {
+    "name": "PDF to Word",
+    "slug": "pdf-to-word",
+    "category": "Convert from PDF",
+    "phase": 4,
+    "engine": "PDF.js + docx + OCR",
+    "recipe": "Extract blocks with coordinates, reconstruct paragraphs/headings and images only when reliable; OCR optional; create editable DOCX or explicit page-image mode.",
+    "acceptance": "Parse DOCX, compare text/order; disclose complex layout and tables may differ; image mode not editable.",
+    "status": "planned"
+  },
+  {
+    "name": "PDF to PowerPoint",
+    "slug": "pdf-to-powerpoint",
+    "category": "Convert from PDF",
+    "phase": 4,
+    "engine": "PDF.js + PptxGenJS",
+    "recipe": "Render each page as slide image at matching aspect or reconstruct simple text separately as experimental option.",
+    "acceptance": "Verify slide count/aspect; image-based slides not editable; do not advertise editable conversion unless verified.",
+    "status": "planned"
+  },
+  {
+    "name": "PDF to Excel",
+    "slug": "pdf-to-excel",
+    "category": "Convert from PDF",
+    "phase": 4,
+    "engine": "PDF.js + layout heuristic + SheetJS candidate",
+    "recipe": "Select page regions, group text by x/y into rows/columns, preview editable grid, export XLSX/CSV; OCR scans if needed.",
+    "acceptance": "Check cell values/merged areas against fixtures; sanitize formula injection; no arbitrary table accuracy promise.",
+    "status": "planned"
+  },
+  {
+    "name": "PDF to PDF/A",
+    "slug": "pdf-to-pdfa",
+    "category": "Convert from PDF",
+    "phase": 4,
+    "engine": "Licensed archival engine + validator",
+    "recipe": "Select supported conformance level; embed fonts/ICC, normalize required metadata, remove incompatible features via verified engine.",
+    "acceptance": "Independent standards validator required; no PDF/A claim based on metadata alone; defer if browser validator absent.",
+    "status": "planned"
+  },
+  {
+    "name": "Rotate PDF",
+    "slug": "rotate-pdf",
+    "category": "Edit",
+    "phase": 1,
+    "engine": "pdf-lib",
+    "recipe": "Select pages, choose 90/180/270 degree relative rotation; normalize angle; preview and save.",
+    "acceptance": "Check page rotation/render for existing rotated/cropped pages.",
+    "status": "planned"
+  },
+  {
+    "name": "Add Page Numbers",
+    "slug": "add-page-numbers",
+    "category": "Edit",
+    "phase": 1,
+    "engine": "pdf-lib + fontkit",
+    "recipe": "Choose start, format, position, margins, pages; draw with embedded font in visual coordinate space.",
+    "acceptance": "Check rotation/crop offsets and no clipping; preserve original content.",
+    "status": "planned"
+  },
+  {
+    "name": "Add Watermark",
+    "slug": "watermark-pdf",
+    "category": "Edit",
+    "phase": 1,
+    "engine": "pdf-lib",
+    "recipe": "Choose text/image, opacity, angle, size, position and pages; embed and draw in normalized coordinates.",
+    "acceptance": "Check opacity, visibility, geometry; watermark is not security.",
+    "status": "planned"
+  },
+  {
+    "name": "Crop PDF",
+    "slug": "crop-pdf",
+    "category": "Edit",
+    "phase": 1,
+    "engine": "pdf-lib + PDF.js",
+    "recipe": "Drag rectangle or numeric margins per selected page; map visual rect to PDF crop box and clamp.",
+    "acceptance": "Check crop dimensions and rotation; hidden content remains, never market as redaction.",
+    "status": "planned"
+  },
+  {
+    "name": "Edit PDF",
+    "slug": "edit-pdf",
+    "category": "Edit",
+    "phase": 2,
+    "engine": "PDF.js + pdf-lib + canvas/SVG overlay",
+    "recipe": "Add text, image, highlight, shapes, freehand with undo/redo; convert positions to PDF points and save copy.",
+    "acceptance": "Check fonts, rotated pages, preview-export match; no arbitrary existing-text replacement claim.",
+    "status": "planned"
+  },
+  {
+    "name": "PDF Forms",
+    "slug": "pdf-forms",
+    "category": "Edit",
+    "phase": 2,
+    "engine": "pdf-lib",
+    "recipe": "Detect supported AcroForm fields, accessible field editor, fill values, update appearances, optional flatten with warning.",
+    "acceptance": "Verify values in independent viewer; reject XFA/unsupported fields; flatten loses editability.",
+    "status": "planned"
+  },
+  {
+    "name": "Unlock PDF",
+    "slug": "unlock-pdf",
+    "category": "Security",
+    "phase": 2,
+    "engine": "QPDF WASM",
+    "recipe": "Require authorization and known password; local decrypt with supported engine, clear password, save separate copy.",
+    "acceptance": "Wrong password fails; verify encrypted flag removed; never brute force or use ignoreEncryption.",
+    "status": "planned"
+  },
+  {
+    "name": "Protect PDF",
+    "slug": "protect-pdf",
+    "category": "Security",
+    "phase": 2,
+    "engine": "QPDF WASM",
+    "recipe": "Enter/confirm password, explain loss risk, AES-256 through engine; separate owner password policy if supported.",
+    "acceptance": "Require password to open in independent reader; wrong password denied; no weak/custom crypto.",
+    "status": "planned"
+  },
+  {
+    "name": "Sign PDF",
+    "slug": "sign-pdf",
+    "category": "Security",
+    "phase": 2,
+    "engine": "pdf-lib + local signature canvas",
+    "recipe": "Draw/type or select signature image, preview placement, embed as visible signature on selected page.",
+    "acceptance": "Verify export matches preview; simple electronic mark, not certificate-backed digital signature or remote signing.",
+    "status": "planned"
+  },
+  {
+    "name": "Redact PDF",
+    "slug": "redact-pdf",
+    "category": "Security",
+    "phase": 4,
+    "engine": "Verified redaction engine or safe raster rebuild",
+    "recipe": "Mark areas with numeric/visual selection; irreversible confirmation; remove intersecting objects via licensed engine OR render pages, burn rectangles into pixels and rebuild all pages with no original streams/metadata/attachments.",
+    "acceptance": "Independent text/object extraction and visual checks; raster mode loses searchable text and vectors; never export overlay as redaction; gate until secure.",
+    "status": "planned"
+  },
+  {
+    "name": "Compare PDF",
+    "slug": "compare-pdf",
+    "category": "Security",
+    "phase": 2,
+    "engine": "PDF.js + text diff + pixelmatch",
+    "recipe": "Select two docs, align by index or explicit mapping; compare text and normalized raster pages; show side-by-side differences.",
+    "acceptance": "Test additions/deletions/page shifts, pixel noise threshold; difference detection not proof of identical underlying objects.",
+    "status": "planned"
+  },
+  {
+    "name": "AI PDF Summarizer",
+    "slug": "summarize-pdf",
+    "category": "Intelligence",
+    "phase": 3,
+    "engine": "Transformers.js + PDF.js",
+    "recipe": "Extract text/OCR, choose length, chunk within model budget, local summary with page ranges and extractive fallback.",
+    "acceptance": "Known facts and missing pages checked; flag hallucinations/truncation; no unsupported languages claim.",
+    "status": "planned"
+  },
+  {
+    "name": "Translate PDF",
+    "slug": "translate-pdf",
+    "category": "Intelligence",
+    "phase": 3,
+    "engine": "Local ONNX translation",
+    "recipe": "Choose verified language pair, segment text, translate locally, side-by-side review, export text/new typeset PDF.",
+    "acceptance": "Check ordering and language coverage; original layout not guaranteed.",
+    "status": "planned"
+  },
+  {
+    "name": "PDF to Markdown",
+    "slug": "pdf-to-markdown",
+    "category": "Intelligence",
+    "phase": 2,
+    "engine": "PDF.js + layout heuristics",
+    "recipe": "Extract blocks/headings/lists/table candidates; show editable preview and Markdown download; optional OCR.",
+    "acceptance": "Verify reading order, escape Markdown and sanitize preview; tables approximate.",
+    "status": "planned"
+  },
+  {
+    "name": "Chat with PDF",
+    "slug": "chat-with-pdf",
+    "category": "Extras",
+    "phase": 3,
+    "engine": "Local embeddings + local LLM",
+    "recipe": "Extract/chunk, retrieve evidence, answer with page links, clear history on doc switch.",
+    "acceptance": "Test absent answers, injection, valid citations and no external inference.",
+    "status": "planned"
+  },
+  {
+    "name": "PDF to Mind Map",
+    "slug": "pdf-to-mind-map",
+    "category": "Extras",
+    "phase": 3,
+    "engine": "Local generation + graph layout",
+    "recipe": "Generate bounded schema of nodes/edges with page references, validate and let user edit; export SVG/JSON.",
+    "acceptance": "No orphan edges or duplicate IDs; sanitize labels, accessible outline alternative.",
+    "status": "planned"
+  },
+  {
+    "name": "PDF to Audio",
+    "slug": "pdf-to-audio",
+    "category": "Extras",
+    "phase": 4,
+    "engine": "Verified local TTS",
+    "recipe": "Select pages/voice/rate, synthesize chunks locally, concatenate valid audio, provide player and download.",
+    "acceptance": "Validate real audio and offline behavior; browser speech playback alone is not downloadable audio; no network voices.",
+    "status": "planned"
+  },
+  {
+    "name": "PDF to Text",
+    "slug": "pdf-to-text",
+    "category": "Extras",
+    "phase": 1,
+    "engine": "PDF.js",
+    "recipe": "Extract page text, preserve page separators, option for line breaks, preview/copy/download UTF-8 text.",
+    "acceptance": "Compare known text, explain scans require OCR and reading order caveat.",
+    "status": "planned"
+  },
+  {
+    "name": "PDF to JSON",
+    "slug": "pdf-to-json",
+    "category": "Extras",
+    "phase": 3,
+    "engine": "PDF.js + schema validation",
+    "recipe": "Export page/block text and coordinates deterministically; optional local schema extraction with preview and validation.",
+    "acceptance": "Valid JSON and source positions; no invented fields; distinguish raw vs inferred.",
+    "status": "planned"
+  },
+  {
+    "name": "Extract Images",
+    "slug": "extract-pdf-images",
+    "category": "Extras",
+    "phase": 2,
+    "engine": "Verified PDF image extraction adapter",
+    "recipe": "Enumerate embedded raster images through supported engine API, preview, choose and export bytes/decoded images ZIP.",
+    "acceptance": "Check distinct image dimensions/masks; if only page rendering available, label as page images not embedded extraction.",
+    "status": "planned"
+  },
+  {
+    "name": "Handwriting to Text",
+    "slug": "handwriting-to-text",
+    "category": "Extras",
+    "phase": 4,
+    "engine": "Verified handwriting ONNX OCR",
+    "recipe": "Select scanned handwritten pages/regions, preprocess images, local recognition with editable review and text export.",
+    "acceptance": "Test handwritten samples and confidence; printed OCR not equivalent; defer if model/device unsupported.",
+    "status": "planned"
+  },
+  {
+    "name": "AI Privacy Scanner",
+    "slug": "pdf-privacy-scanner",
+    "category": "Extras",
+    "phase": 3,
+    "engine": "Local NER + regex",
+    "recipe": "Extract text, highlight likely PII regions and categories, user review; offer secure redaction only if ready.",
+    "acceptance": "Known positive/negative examples and scans; no guarantee all PII detected.",
+    "status": "planned"
+  },
+  {
+    "name": "Find Duplicate Pages",
+    "slug": "find-duplicate-pdf-pages",
+    "category": "Extras",
+    "phase": 2,
+    "engine": "PDF.js + local hash",
+    "recipe": "Render consistent page thumbnails, hash pixels/text, group exact/near matches with threshold; user chooses removals.",
+    "acceptance": "Check false positives and rotated/cropped cases; never auto-delete.",
+    "status": "planned"
+  },
+  {
+    "name": "Remove Metadata",
+    "slug": "remove-pdf-metadata",
+    "category": "Extras",
+    "phase": 2,
+    "engine": "QPDF/pdf-lib verified sanitation",
+    "recipe": "List document info and XMP if available, choose removal, strip supported metadata and optionally attachments via verified engine.",
+    "acceptance": "Inspect output objects/XMP/attachments; explain what remains; not full anonymity or sanitization guarantee.",
+    "status": "planned"
+  },
+  {
+    "name": "Resize PDF",
+    "slug": "resize-pdf",
+    "category": "Extras",
+    "phase": 1,
+    "engine": "pdf-lib",
+    "recipe": "Choose target page size, fit or scale content with margins; copy/embed pages into new dimensions or transform safely.",
+    "acceptance": "Check dimensions, clipping, rotation; warn embedding may lose forms/annotations.",
+    "status": "planned"
+  },
+  {
+    "name": "PDF Flashcards",
+    "slug": "pdf-flashcards",
+    "category": "Extras",
+    "phase": 3,
+    "engine": "Local generation",
+    "recipe": "Choose count/topic/pages, generate schema Q/A + page source, review/edit, export JSON/CSV.",
+    "acceptance": "Validate source, escape CSV injection, no fabricated facts.",
+    "status": "planned"
+  },
+  {
+    "name": "PDF to Quiz",
+    "slug": "pdf-to-quiz",
+    "category": "Extras",
+    "phase": 3,
+    "engine": "Local generation",
+    "recipe": "Generate bounded MCQ/short questions, answers, explanation and page sources; editable review and practice mode.",
+    "acceptance": "Verify one correct option and citations; no unreviewed factual guarantee.",
+    "status": "planned"
+  },
+  {
+    "name": "PDF Keyword Extractor",
+    "slug": "pdf-keyword-extractor",
+    "category": "Extras",
+    "phase": 3,
+    "engine": "TF-IDF/RAKE or local embeddings",
+    "recipe": "Extract normalized text, choose count/language, rank terms with page occurrences and export.",
+    "acceptance": "Compare expected terms, handle stopwords and empty text; no AI requirement for deterministic mode.",
+    "status": "planned"
+  },
+  {
+    "name": "AI PDF to Presentation",
+    "slug": "pdf-to-presentation",
+    "category": "Extras",
+    "phase": 4,
+    "engine": "Local generation + PptxGenJS",
+    "recipe": "Generate source-linked slide outline, review/edit, export real PPTX with safe text/theme.",
+    "acceptance": "Validate PPTX structure and slide content, citations and layout; no fabricated charts.",
+    "status": "planned"
+  },
+  {
+    "name": "PDF Workflow Builder",
+    "slug": "pdf-workflow",
+    "category": "Extras",
+    "phase": 4,
+    "engine": "Typed adapter orchestration",
+    "recipe": "Select compatible ready tools in sequence, configure each, preview plan and estimated limits; run local sequentially, cancel and download final output.",
+    "acceptance": "Validate type compatibility, intermediate cleanup and partial failure; no arbitrary scripts or hidden network.",
+    "status": "planned"
+  }
+]

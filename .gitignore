@@ -1,0 +1,14 @@
+node_modules/
+.next/
+out/
+public/vendor/
+lib/vendor-paths.generated.ts
+test-results/
+playwright-report/
+tests/fixtures/generated/
+screenshots/
+*.tsbuildinfo
+next-env.d.ts
+.DS_Store
+public/licenses/
+test-results-ai/

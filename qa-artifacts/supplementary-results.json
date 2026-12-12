@@ -1,0 +1,1252 @@
+{
+  "config": {
+    "argv": [
+      "/usr/local/bin/node",
+      "/Users/sachinmaurya/Downloads/playpdf-builder/node_modules/.bin/playwright",
+      "test",
+      "-c",
+      "qa-artifacts/audit.config.ts"
+    ],
+    "configFile": "/Users/sachinmaurya/Downloads/playpdf-builder/qa-artifacts/audit.config.ts",
+    "rootDir": "/Users/sachinmaurya/Downloads/playpdf-builder/qa-artifacts",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/Users/sachinmaurya/Downloads/playpdf-builder/qa-artifacts/audit-traces",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "desktop",
+        "name": "desktop",
+        "testDir": "/Users/sachinmaurya/Downloads/playpdf-builder/qa-artifacts",
+        "testIgnore": [],
+        "testMatch": [
+          "audit.spec.ts"
+        ],
+        "timeout": 60000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "/Users/sachinmaurya/Downloads/playpdf-builder/qa-artifacts/audit-traces",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "desktop",
+        "testDir": "/Users/sachinmaurya/Downloads/playpdf-builder/qa-artifacts",
+        "snapshotDir": "/Users/sachinmaurya/Downloads/playpdf-builder/qa-artifacts",
+        "testIgnore": [],
+        "testMatch": "audit.spec.ts",
+        "timeout": 60000,
+        "use": {
+          "baseURL": "http://localhost:4176",
+          "acceptDownloads": true,
+          "screenshot": "only-on-failure",
+          "trace": "retain-on-failure",
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.8154.6 Safari/537.36",
+          "viewport": {
+            "width": 1440,
+            "height": 1000
+          },
+          "screen": {
+            "width": 1920,
+            "height": 1080
+          },
+          "deviceScaleFactor": 1,
+          "isMobile": false,
+          "hasTouch": false,
+          "defaultBrowserType": "chromium"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": "desktop"
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "./supplementary-results.json"
+        }
+      ],
+      [
+        "html",
+        {
+          "outputFolder": "./supplementary-html",
+          "open": "never"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.65.2",
+    "workers": 2,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "audit.spec.ts",
+      "file": "audit.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "dashboard aliases, no-results, category navigation and keyboard search",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 464,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-11T05:02:11.941Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "45efdff6a4d2e1f7e786-26acb28ea2a40d56c0d5",
+          "file": "audit.spec.ts",
+          "line": 26,
+          "column": 1
+        },
+        {
+          "title": "Studio actual pdf-pages download is readable",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 835,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-11T05:02:12.507Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "45efdff6a4d2e1f7e786-7e0a5b3a287a8eb06326",
+          "file": "audit.spec.ts",
+          "line": 43,
+          "column": 66
+        },
+        {
+          "title": "Studio actual jpg download is readable",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1109,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-11T05:02:13.348Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "45efdff6a4d2e1f7e786-6b574197eb26fc7eaf45",
+          "file": "audit.spec.ts",
+          "line": 43,
+          "column": 66
+        },
+        {
+          "title": "Studio actual png download is readable",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 983,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-11T05:02:14.496Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "45efdff6a4d2e1f7e786-db380ea468644c515211",
+          "file": "audit.spec.ts",
+          "line": 43,
+          "column": 66
+        },
+        {
+          "title": "Studio actual txt download is readable",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 801,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-11T05:02:15.487Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "45efdff6a4d2e1f7e786-b2134579f6a6a2dd74c6",
+          "file": "audit.spec.ts",
+          "line": 43,
+          "column": 66
+        },
+        {
+          "title": "Studio actual md download is readable",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 849,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-11T05:02:16.294Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "45efdff6a4d2e1f7e786-d926a60cf2bfa9d0de9e",
+          "file": "audit.spec.ts",
+          "line": 43,
+          "column": 66
+        },
+        {
+          "title": "Studio actual json download is readable",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 781,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-11T05:02:17.148Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "45efdff6a4d2e1f7e786-898f5198d14a27657646",
+          "file": "audit.spec.ts",
+          "line": 43,
+          "column": 66
+        },
+        {
+          "title": "Studio redaction removes added text covered by a redaction box",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 1385,
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mnot\u001b[2m.\u001b[22mtoContain\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // indexOf\u001b[22m\n\nExpected substring: not \u001b[32m\"PRIVATE-ADDED-TEXT-4182\"\u001b[39m\nReceived string:        \u001b[31m\"\u001b[7mPRIVATE-ADDED-TEXT-4182\u001b[27m ALPHA-P2  This is synthetic page 2 of 3 in fixture alpha. PlayPDF test content. Nothing here is real. ALPHA-P3  This is synthetic page 3 of 3 in fixture alpha. PlayPDF test content. Nothing here is real.\"\u001b[39m",
+                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mnot\u001b[2m.\u001b[22mtoContain\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // indexOf\u001b[22m\n\nExpected substring: not \u001b[32m\"PRIVATE-ADDED-TEXT-4182\"\u001b[39m\nReceived string:        \u001b[31m\"\u001b[7mPRIVATE-ADDED-TEXT-4182\u001b[27m ALPHA-P2  This is synthetic page 2 of 3 in fixture alpha. PlayPDF test content. Nothing here is real. ALPHA-P3  This is synthetic page 3 of 3 in fixture alpha. PlayPDF test content. Nothing here is real.\"\u001b[39m\n    at /Users/sachinmaurya/Downloads/playpdf-builder/qa-artifacts/audit.spec.ts:80:49",
+                    "location": {
+                      "file": "/Users/sachinmaurya/Downloads/playpdf-builder/qa-artifacts/audit.spec.ts",
+                      "column": 49,
+                      "line": 80
+                    },
+                    "snippet": " \u001b[90m 78 |\u001b[39m   \u001b[36mconst\u001b[39m {bytes}\u001b[33m=\u001b[39m\u001b[36mawait\u001b[39m exported(page)\u001b[33m;\u001b[39m\n \u001b[90m 79 |\u001b[39m   writeFileSync(\u001b[32m'qa-artifacts/redaction-added-output.pdf'\u001b[39m\u001b[33m,\u001b[39mbytes)\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 80 |\u001b[39m   expect((\u001b[36mawait\u001b[39m pdfTexts(bytes))\u001b[33m.\u001b[39mjoin(\u001b[32m' '\u001b[39m))\u001b[33m.\u001b[39mnot\u001b[33m.\u001b[39mtoContain(\u001b[32m'PRIVATE-ADDED-TEXT-4182'\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                                                 \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 81 |\u001b[39m })\u001b[33m;\u001b[39m\n \u001b[90m 82 |\u001b[39m\n \u001b[90m 83 |\u001b[39m test(\u001b[32m'Studio partial PDF export retains unsaved changes on other pages'\u001b[39m\u001b[33m,\u001b[39m\u001b[36masync\u001b[39m({page})\u001b[33m=>\u001b[39m{"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/Users/sachinmaurya/Downloads/playpdf-builder/qa-artifacts/audit.spec.ts",
+                        "column": 49,
+                        "line": 80
+                      },
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mnot\u001b[2m.\u001b[22mtoContain\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // indexOf\u001b[22m\n\nExpected substring: not \u001b[32m\"PRIVATE-ADDED-TEXT-4182\"\u001b[39m\nReceived string:        \u001b[31m\"\u001b[7mPRIVATE-ADDED-TEXT-4182\u001b[27m ALPHA-P2  This is synthetic page 2 of 3 in fixture alpha. PlayPDF test content. Nothing here is real. ALPHA-P3  This is synthetic page 3 of 3 in fixture alpha. PlayPDF test content. Nothing here is real.\"\u001b[39m\n\n  78 |   const {bytes}=await exported(page);\n  79 |   writeFileSync('qa-artifacts/redaction-added-output.pdf',bytes);\n> 80 |   expect((await pdfTexts(bytes)).join(' ')).not.toContain('PRIVATE-ADDED-TEXT-4182');\n     |                                                 ^\n  81 | });\n  82 |\n  83 | test('Studio partial PDF export retains unsaved changes on other pages',async({page})=>{\n    at /Users/sachinmaurya/Downloads/playpdf-builder/qa-artifacts/audit.spec.ts:80:49"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-11T05:02:17.943Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "/Users/sachinmaurya/Downloads/playpdf-builder/qa-artifacts/audit-traces/audit-Studio-redaction-rem-b29b9--covered-by-a-redaction-box-desktop/test-failed-1.png"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/Users/sachinmaurya/Downloads/playpdf-builder/qa-artifacts/audit-traces/audit-Studio-redaction-rem-b29b9--covered-by-a-redaction-box-desktop/error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "/Users/sachinmaurya/Downloads/playpdf-builder/qa-artifacts/audit-traces/audit-Studio-redaction-rem-b29b9--covered-by-a-redaction-box-desktop/trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/Users/sachinmaurya/Downloads/playpdf-builder/qa-artifacts/audit.spec.ts",
+                    "column": 49,
+                    "line": 80
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "45efdff6a4d2e1f7e786-d0c96eac5d099204eba9",
+          "file": "audit.spec.ts",
+          "line": 65,
+          "column": 1
+        },
+        {
+          "title": "Studio partial PDF export retains unsaved changes on other pages",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 12216,
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByText('Unsaved changes', { exact: true })\nExpected: visible\nTimeout: 10000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" getByText('Unsaved changes', { exact: true }) with timeout 10000ms\u001b[22m\n\u001b[2m  - waiting for getByText('Unsaved changes', { exact: true })\u001b[22m\n",
+                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByText('Unsaved changes', { exact: true })\nExpected: visible\nTimeout: 10000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" getByText('Unsaved changes', { exact: true }) with timeout 10000ms\u001b[22m\n\u001b[2m  - waiting for getByText('Unsaved changes', { exact: true })\u001b[22m\n\n    at /Users/sachinmaurya/Downloads/playpdf-builder/qa-artifacts/audit.spec.ts:94:64",
+                    "location": {
+                      "file": "/Users/sachinmaurya/Downloads/playpdf-builder/qa-artifacts/audit.spec.ts",
+                      "column": 64,
+                      "line": 94
+                    },
+                    "snippet": " \u001b[90m 92 |\u001b[39m   expect((\u001b[36mawait\u001b[39m pdfInfo(bytes))\u001b[33m.\u001b[39mnumPages)\u001b[33m.\u001b[39mtoBe(\u001b[35m1\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m 93 |\u001b[39m   expect((\u001b[36mawait\u001b[39m pdfTexts(bytes))\u001b[33m.\u001b[39mjoin(\u001b[32m' '\u001b[39m))\u001b[33m.\u001b[39mnot\u001b[33m.\u001b[39mtoContain(\u001b[32m'UNEXPORTED-EDIT'\u001b[39m)\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 94 |\u001b[39m   \u001b[36mawait\u001b[39m expect(page\u001b[33m.\u001b[39mgetByText(\u001b[32m'Unsaved changes'\u001b[39m\u001b[33m,\u001b[39m{exact\u001b[33m:\u001b[39m\u001b[36mtrue\u001b[39m}))\u001b[33m.\u001b[39mtoBeVisible()\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                                                                \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 95 |\u001b[39m })\u001b[33m;\u001b[39m\n \u001b[90m 96 |\u001b[39m\n \u001b[90m 97 |\u001b[39m test(\u001b[32m'Studio export modal keeps keyboard focus inside the modal'\u001b[39m\u001b[33m,\u001b[39m\u001b[36masync\u001b[39m({page})\u001b[33m=>\u001b[39m{"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/Users/sachinmaurya/Downloads/playpdf-builder/qa-artifacts/audit.spec.ts",
+                        "column": 64,
+                        "line": 94
+                      },
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByText('Unsaved changes', { exact: true })\nExpected: visible\nTimeout: 10000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" getByText('Unsaved changes', { exact: true }) with timeout 10000ms\u001b[22m\n\u001b[2m  - waiting for getByText('Unsaved changes', { exact: true })\u001b[22m\n\n\n  92 |   expect((await pdfInfo(bytes)).numPages).toBe(1);\n  93 |   expect((await pdfTexts(bytes)).join(' ')).not.toContain('UNEXPORTED-EDIT');\n> 94 |   await expect(page.getByText('Unsaved changes',{exact:true})).toBeVisible();\n     |                                                                ^\n  95 | });\n  96 |\n  97 | test('Studio export modal keeps keyboard focus inside the modal',async({page})=>{\n    at /Users/sachinmaurya/Downloads/playpdf-builder/qa-artifacts/audit.spec.ts:94:64"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-11T05:02:21.379Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "/Users/sachinmaurya/Downloads/playpdf-builder/qa-artifacts/audit-traces/audit-Studio-partial-PDF-e-37c97-aved-changes-on-other-pages-desktop/test-failed-1.png"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/Users/sachinmaurya/Downloads/playpdf-builder/qa-artifacts/audit-traces/audit-Studio-partial-PDF-e-37c97-aved-changes-on-other-pages-desktop/error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "/Users/sachinmaurya/Downloads/playpdf-builder/qa-artifacts/audit-traces/audit-Studio-partial-PDF-e-37c97-aved-changes-on-other-pages-desktop/trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/Users/sachinmaurya/Downloads/playpdf-builder/qa-artifacts/audit.spec.ts",
+                    "column": 64,
+                    "line": 94
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "45efdff6a4d2e1f7e786-bec8b0fec9eff50a542b",
+          "file": "audit.spec.ts",
+          "line": 83,
+          "column": 1
+        },
+        {
+          "title": "Studio export modal keeps keyboard focus inside the modal",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 935,
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32mtrue\u001b[39m\nReceived: \u001b[31mfalse\u001b[39m",
+                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32mtrue\u001b[39m\nReceived: \u001b[31mfalse\u001b[39m\n    at /Users/sachinmaurya/Downloads/playpdf-builder/qa-artifacts/audit.spec.ts:103:69",
+                    "location": {
+                      "file": "/Users/sachinmaurya/Downloads/playpdf-builder/qa-artifacts/audit.spec.ts",
+                      "column": 69,
+                      "line": 103
+                    },
+                    "snippet": " \u001b[90m 101 |\u001b[39m   \u001b[36mawait\u001b[39m d\u001b[33m.\u001b[39mgetByRole(\u001b[32m'button'\u001b[39m\u001b[33m,\u001b[39m{name\u001b[33m:\u001b[39m\u001b[32m'Export'\u001b[39m\u001b[33m,\u001b[39mexact\u001b[33m:\u001b[39m\u001b[36mtrue\u001b[39m})\u001b[33m.\u001b[39mfocus()\u001b[33m;\u001b[39m\n \u001b[90m 102 |\u001b[39m   \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mkeyboard\u001b[33m.\u001b[39mpress(\u001b[32m'Tab'\u001b[39m)\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 103 |\u001b[39m   expect(\u001b[36mawait\u001b[39m d\u001b[33m.\u001b[39mevaluate(el\u001b[33m=>\u001b[39mel\u001b[33m.\u001b[39mcontains(document\u001b[33m.\u001b[39mactiveElement)))\u001b[33m.\u001b[39mtoBe(\u001b[36mtrue\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m     |\u001b[39m                                                                     \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 104 |\u001b[39m })\u001b[33m;\u001b[39m\n \u001b[90m 105 |\u001b[39m\n \u001b[90m 106 |\u001b[39m test(\u001b[32m'Studio personal-data scan includes text added by the user'\u001b[39m\u001b[33m,\u001b[39m\u001b[36masync\u001b[39m({page})\u001b[33m=>\u001b[39m{"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/Users/sachinmaurya/Downloads/playpdf-builder/qa-artifacts/audit.spec.ts",
+                        "column": 69,
+                        "line": 103
+                      },
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32mtrue\u001b[39m\nReceived: \u001b[31mfalse\u001b[39m\n\n  101 |   await d.getByRole('button',{name:'Export',exact:true}).focus();\n  102 |   await page.keyboard.press('Tab');\n> 103 |   expect(await d.evaluate(el=>el.contains(document.activeElement))).toBe(true);\n      |                                                                     ^\n  104 | });\n  105 |\n  106 | test('Studio personal-data scan includes text added by the user',async({page})=>{\n    at /Users/sachinmaurya/Downloads/playpdf-builder/qa-artifacts/audit.spec.ts:103:69"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-11T05:02:35.605Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "/Users/sachinmaurya/Downloads/playpdf-builder/qa-artifacts/audit-traces/audit-Studio-export-modal--15ed3-oard-focus-inside-the-modal-desktop/test-failed-1.png"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/Users/sachinmaurya/Downloads/playpdf-builder/qa-artifacts/audit-traces/audit-Studio-export-modal--15ed3-oard-focus-inside-the-modal-desktop/error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "/Users/sachinmaurya/Downloads/playpdf-builder/qa-artifacts/audit-traces/audit-Studio-export-modal--15ed3-oard-focus-inside-the-modal-desktop/trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/Users/sachinmaurya/Downloads/playpdf-builder/qa-artifacts/audit.spec.ts",
+                    "column": 69,
+                    "line": 103
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "45efdff6a4d2e1f7e786-8dbe49a94e6bc00e6721",
+          "file": "audit.spec.ts",
+          "line": 97,
+          "column": 1
+        },
+        {
+          "title": "Studio personal-data scan includes text added by the user",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 11728,
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoContainText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator: locator('pre')\nExpected substring: \u001b[32m\"Email\"\u001b[39m\nReceived string:    \u001b[31m\"No common personal-data patterns found. That doesn't guarantee there are none.\"\u001b[39m\nTimeout: 10000ms\n\nCall log:\n\u001b[2m  - Expect \"toContainText\" locator('pre') with timeout 10000ms\u001b[22m\n\u001b[2m  - waiting for locator('pre')\u001b[22m\n\u001b[2m    24 × locator resolved to <pre class=\"fufBZa_aiOut\">No common personal-data patterns found. That does…</pre>\u001b[22m\n\u001b[2m       - unexpected value \"No common personal-data patterns found. That doesn't guarantee there are none.\"\u001b[22m\n",
+                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoContainText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator: locator('pre')\nExpected substring: \u001b[32m\"Email\"\u001b[39m\nReceived string:    \u001b[31m\"No common personal-data patterns found. That doesn't guarantee there are none.\"\u001b[39m\nTimeout: 10000ms\n\nCall log:\n\u001b[2m  - Expect \"toContainText\" locator('pre') with timeout 10000ms\u001b[22m\n\u001b[2m  - waiting for locator('pre')\u001b[22m\n\u001b[2m    24 × locator resolved to <pre class=\"fufBZa_aiOut\">No common personal-data patterns found. That does…</pre>\u001b[22m\n\u001b[2m       - unexpected value \"No common personal-data patterns found. That doesn't guarantee there are none.\"\u001b[22m\n\n    at /Users/sachinmaurya/Downloads/playpdf-builder/qa-artifacts/audit.spec.ts:115:37",
+                    "location": {
+                      "file": "/Users/sachinmaurya/Downloads/playpdf-builder/qa-artifacts/audit.spec.ts",
+                      "column": 37,
+                      "line": 115
+                    },
+                    "snippet": " \u001b[90m 113 |\u001b[39m   \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mgetByRole(\u001b[32m'button'\u001b[39m\u001b[33m,\u001b[39m{name\u001b[33m:\u001b[39m\u001b[32m'Find personal data'\u001b[39m\u001b[33m,\u001b[39mexact\u001b[33m:\u001b[39m\u001b[36mtrue\u001b[39m})\u001b[33m.\u001b[39mclick()\u001b[33m;\u001b[39m\n \u001b[90m 114 |\u001b[39m   \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mscreenshot({path\u001b[33m:\u001b[39m\u001b[32m'qa-artifacts/studio-added-data-scan.png'\u001b[39m})\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 115 |\u001b[39m   \u001b[36mawait\u001b[39m expect(page\u001b[33m.\u001b[39mlocator(\u001b[32m'pre'\u001b[39m))\u001b[33m.\u001b[39mtoContainText(\u001b[32m'Email'\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m     |\u001b[39m                                     \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 116 |\u001b[39m })\u001b[33m;\u001b[39m\n \u001b[90m 117 |\u001b[39m\n \u001b[90m 118 |\u001b[39m \u001b[36mfor\u001b[39m(\u001b[36mconst\u001b[39m width \u001b[36mof\u001b[39m [\u001b[35m320\u001b[39m\u001b[33m,\u001b[39m\u001b[35m390\u001b[39m\u001b[33m,\u001b[39m\u001b[35m768\u001b[39m\u001b[33m,\u001b[39m\u001b[35m1024\u001b[39m\u001b[33m,\u001b[39m\u001b[35m1440\u001b[39m]) test(\u001b[32m`responsive screenshots and reflow at ${width}px`\u001b[39m\u001b[33m,\u001b[39m\u001b[36masync\u001b[39m({page})\u001b[33m=>\u001b[39m{"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/Users/sachinmaurya/Downloads/playpdf-builder/qa-artifacts/audit.spec.ts",
+                        "column": 37,
+                        "line": 115
+                      },
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoContainText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator: locator('pre')\nExpected substring: \u001b[32m\"Email\"\u001b[39m\nReceived string:    \u001b[31m\"No common personal-data patterns found. That doesn't guarantee there are none.\"\u001b[39m\nTimeout: 10000ms\n\nCall log:\n\u001b[2m  - Expect \"toContainText\" locator('pre') with timeout 10000ms\u001b[22m\n\u001b[2m  - waiting for locator('pre')\u001b[22m\n\u001b[2m    24 × locator resolved to <pre class=\"fufBZa_aiOut\">No common personal-data patterns found. That does…</pre>\u001b[22m\n\u001b[2m       - unexpected value \"No common personal-data patterns found. That doesn't guarantee there are none.\"\u001b[22m\n\n\n  113 |   await page.getByRole('button',{name:'Find personal data',exact:true}).click();\n  114 |   await page.screenshot({path:'qa-artifacts/studio-added-data-scan.png'});\n> 115 |   await expect(page.locator('pre')).toContainText('Email');\n      |                                     ^\n  116 | });\n  117 |\n  118 | for(const width of [320,390,768,1024,1440]) test(`responsive screenshots and reflow at ${width}px`,async({page})=>{\n    at /Users/sachinmaurya/Downloads/playpdf-builder/qa-artifacts/audit.spec.ts:115:37"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-11T05:02:37.920Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "/Users/sachinmaurya/Downloads/playpdf-builder/qa-artifacts/audit-traces/audit-Studio-personal-data-517a7-udes-text-added-by-the-user-desktop/test-failed-1.png"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/Users/sachinmaurya/Downloads/playpdf-builder/qa-artifacts/audit-traces/audit-Studio-personal-data-517a7-udes-text-added-by-the-user-desktop/error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "/Users/sachinmaurya/Downloads/playpdf-builder/qa-artifacts/audit-traces/audit-Studio-personal-data-517a7-udes-text-added-by-the-user-desktop/trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/Users/sachinmaurya/Downloads/playpdf-builder/qa-artifacts/audit.spec.ts",
+                    "column": 37,
+                    "line": 115
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "45efdff6a4d2e1f7e786-1d770b7831cfdad0e332",
+          "file": "audit.spec.ts",
+          "line": 106,
+          "column": 1
+        },
+        {
+          "title": "responsive screenshots and reflow at 320px",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [
+                {
+                  "workerIndex": 4,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 12974,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-11T05:02:51.461Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "45efdff6a4d2e1f7e786-6ee2111f1f8180c2b91f",
+          "file": "audit.spec.ts",
+          "line": 118,
+          "column": 45
+        },
+        {
+          "title": "responsive screenshots and reflow at 390px",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [
+                {
+                  "workerIndex": 4,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 10650,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-11T05:03:04.679Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "45efdff6a4d2e1f7e786-dc98ff1b78f92dd2b115",
+          "file": "audit.spec.ts",
+          "line": 118,
+          "column": 45
+        },
+        {
+          "title": "responsive screenshots and reflow at 768px",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [
+                {
+                  "workerIndex": 4,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 7281,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-11T05:03:15.340Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "45efdff6a4d2e1f7e786-9f04d9826f15e4c604e2",
+          "file": "audit.spec.ts",
+          "line": 118,
+          "column": 45
+        },
+        {
+          "title": "responsive screenshots and reflow at 1024px",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [
+                {
+                  "workerIndex": 4,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 7894,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-11T05:03:22.628Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "45efdff6a4d2e1f7e786-67d6b9aefe0c15cf98b2",
+          "file": "audit.spec.ts",
+          "line": 118,
+          "column": 45
+        },
+        {
+          "title": "responsive screenshots and reflow at 1440px",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [
+                {
+                  "workerIndex": 4,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 6949,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-11T05:03:30.529Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "45efdff6a4d2e1f7e786-ca48ebc1a662ece2ca30",
+          "file": "audit.spec.ts",
+          "line": 118,
+          "column": 45
+        },
+        {
+          "title": "all ready and experimental routes load and all planned tools remain 404",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [
+                {
+                  "workerIndex": 4,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 258,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-11T05:03:37.491Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "45efdff6a4d2e1f7e786-2bb93df1c85ffafcbd34",
+          "file": "audit.spec.ts",
+          "line": 129,
+          "column": 1
+        },
+        {
+          "title": "supplementary: Blank template creates a valid PDF",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [
+                {
+                  "workerIndex": 4,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 978,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-11T05:03:37.758Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "45efdff6a4d2e1f7e786-7b4d1c343fa8ec3a1c7c",
+          "file": "audit.spec.ts",
+          "line": 139,
+          "column": 181
+        },
+        {
+          "title": "supplementary: Title page template creates a valid PDF",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [
+                {
+                  "workerIndex": 4,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 769,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-11T05:03:38.745Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "45efdff6a4d2e1f7e786-cded1091b67488d1ad08",
+          "file": "audit.spec.ts",
+          "line": 139,
+          "column": 181
+        },
+        {
+          "title": "supplementary: Lined notes template creates a valid PDF",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [
+                {
+                  "workerIndex": 4,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 686,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-11T05:03:39.520Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "45efdff6a4d2e1f7e786-21fdf557433894e2ff13",
+          "file": "audit.spec.ts",
+          "line": 139,
+          "column": 181
+        },
+        {
+          "title": "supplementary: Letter template creates a valid PDF",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [
+                {
+                  "workerIndex": 4,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 735,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-11T05:03:40.211Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "45efdff6a4d2e1f7e786-a330ba7fc3b02c0daa79",
+          "file": "audit.spec.ts",
+          "line": 139,
+          "column": 181
+        },
+        {
+          "title": "supplementary: Presentation template creates a valid PDF",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [
+                {
+                  "workerIndex": 4,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 789,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-11T05:03:40.950Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "45efdff6a4d2e1f7e786-8f54e57cb2c4c215be6a",
+          "file": "audit.spec.ts",
+          "line": 139,
+          "column": 181
+        },
+        {
+          "title": "supplementary: Poster template creates a valid PDF",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [
+                {
+                  "workerIndex": 4,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 754,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-11T05:03:41.745Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "45efdff6a4d2e1f7e786-abfac8d0123b8cac6b16",
+          "file": "audit.spec.ts",
+          "line": 139,
+          "column": 181
+        },
+        {
+          "title": "supplementary: Studio Type signature exports",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [
+                {
+                  "workerIndex": 4,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1171,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-11T05:03:42.505Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "45efdff6a4d2e1f7e786-efcaa0502399e5ab8444",
+          "file": "audit.spec.ts",
+          "line": 148,
+          "column": 38
+        },
+        {
+          "title": "supplementary: Studio Upload signature exports",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [
+                {
+                  "workerIndex": 4,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 950,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-11T05:03:43.680Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "45efdff6a4d2e1f7e786-0c577acb2f96b9746ac0",
+          "file": "audit.spec.ts",
+          "line": 148,
+          "column": 38
+        },
+        {
+          "title": "supplementary: phone creates and exports a PDF through touch controls",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [
+                {
+                  "workerIndex": 4,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 890,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-11T05:03:44.633Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "45efdff6a4d2e1f7e786-c3421a487210b7137c5c",
+          "file": "audit.spec.ts",
+          "line": 162,
+          "column": 1
+        },
+        {
+          "title": "video attachment imports a local clip and exports its exact bytes",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [
+                {
+                  "workerIndex": 4,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 11566,
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveCount\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator:  locator('[data-type=video]')\nExpected: \u001b[32m1\u001b[39m\nReceived: \u001b[31m0\u001b[39m\nTimeout:  10000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveCount\" locator('[data-type=video]') with timeout 10000ms\u001b[22m\n\u001b[2m  - waiting for locator('[data-type=video]')\u001b[22m\n\u001b[2m    24 × locator resolved to 0 elements\u001b[22m\n\u001b[2m       - unexpected value \"0\"\u001b[22m\n",
+                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveCount\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator:  locator('[data-type=video]')\nExpected: \u001b[32m1\u001b[39m\nReceived: \u001b[31m0\u001b[39m\nTimeout:  10000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveCount\" locator('[data-type=video]') with timeout 10000ms\u001b[22m\n\u001b[2m  - waiting for locator('[data-type=video]')\u001b[22m\n\u001b[2m    24 × locator resolved to 0 elements\u001b[22m\n\u001b[2m       - unexpected value \"0\"\u001b[22m\n\n    at /Users/sachinmaurya/Downloads/playpdf-builder/qa-artifacts/audit.spec.ts:195:50",
+                    "location": {
+                      "file": "/Users/sachinmaurya/Downloads/playpdf-builder/qa-artifacts/audit.spec.ts",
+                      "column": 50,
+                      "line": 195
+                    },
+                    "snippet": " \u001b[90m 193 |\u001b[39m  \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mgetByRole(\u001b[32m'button'\u001b[39m\u001b[33m,\u001b[39m{name\u001b[33m:\u001b[39m\u001b[32m'Video'\u001b[39m\u001b[33m,\u001b[39mexact\u001b[33m:\u001b[39m\u001b[36mtrue\u001b[39m})\u001b[33m.\u001b[39mclick()\u001b[33m;\u001b[39m\n \u001b[90m 194 |\u001b[39m  \u001b[36mawait\u001b[39m(\u001b[36mawait\u001b[39m choose)\u001b[33m.\u001b[39msetFiles({name\u001b[33m:\u001b[39m\u001b[32m'qa-clip.webm'\u001b[39m\u001b[33m,\u001b[39mmimeType\u001b[33m:\u001b[39m\u001b[32m'video/webm'\u001b[39m\u001b[33m,\u001b[39mbuffer\u001b[33m:\u001b[39m\u001b[33mBuffer\u001b[39m\u001b[33m.\u001b[39mfrom(video)})\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 195 |\u001b[39m  \u001b[36mawait\u001b[39m expect(page\u001b[33m.\u001b[39mlocator(\u001b[32m'[data-type=video]'\u001b[39m))\u001b[33m.\u001b[39mtoHaveCount(\u001b[35m1\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m     |\u001b[39m                                                  \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 196 |\u001b[39m  \u001b[36mconst\u001b[39m {bytes}\u001b[33m=\u001b[39m\u001b[36mawait\u001b[39m exported(page)\u001b[33m;\u001b[39m\n \u001b[90m 197 |\u001b[39m  writeFileSync(\u001b[32m'qa-artifacts/video-output.pdf'\u001b[39m\u001b[33m,\u001b[39mbytes)\u001b[33m;\u001b[39m\n \u001b[90m 198 |\u001b[39m  \u001b[36mconst\u001b[39m task\u001b[33m=\u001b[39mgetDocument({data\u001b[33m:\u001b[39mbytes\u001b[33m.\u001b[39mslice()\u001b[33m,\u001b[39mverbosity\u001b[33m:\u001b[39m\u001b[35m0\u001b[39m})\u001b[33m;\u001b[39m\u001b[36mconst\u001b[39m doc\u001b[33m=\u001b[39m\u001b[36mawait\u001b[39m task\u001b[33m.\u001b[39mpromise\u001b[33m;\u001b[39m"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/Users/sachinmaurya/Downloads/playpdf-builder/qa-artifacts/audit.spec.ts",
+                        "column": 50,
+                        "line": 195
+                      },
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveCount\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator:  locator('[data-type=video]')\nExpected: \u001b[32m1\u001b[39m\nReceived: \u001b[31m0\u001b[39m\nTimeout:  10000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveCount\" locator('[data-type=video]') with timeout 10000ms\u001b[22m\n\u001b[2m  - waiting for locator('[data-type=video]')\u001b[22m\n\u001b[2m    24 × locator resolved to 0 elements\u001b[22m\n\u001b[2m       - unexpected value \"0\"\u001b[22m\n\n\n  193 |  await page.getByRole('button',{name:'Video',exact:true}).click();\n  194 |  await(await choose).setFiles({name:'qa-clip.webm',mimeType:'video/webm',buffer:Buffer.from(video)});\n> 195 |  await expect(page.locator('[data-type=video]')).toHaveCount(1);\n      |                                                  ^\n  196 |  const {bytes}=await exported(page);\n  197 |  writeFileSync('qa-artifacts/video-output.pdf',bytes);\n  198 |  const task=getDocument({data:bytes.slice(),verbosity:0});const doc=await task.promise;\n    at /Users/sachinmaurya/Downloads/playpdf-builder/qa-artifacts/audit.spec.ts:195:50"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-11T05:03:45.527Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "/Users/sachinmaurya/Downloads/playpdf-builder/qa-artifacts/audit-traces/audit-video-attachment-imp-71cfb-and-exports-its-exact-bytes-desktop/test-failed-1.png"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/Users/sachinmaurya/Downloads/playpdf-builder/qa-artifacts/audit-traces/audit-video-attachment-imp-71cfb-and-exports-its-exact-bytes-desktop/error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "/Users/sachinmaurya/Downloads/playpdf-builder/qa-artifacts/audit-traces/audit-video-attachment-imp-71cfb-and-exports-its-exact-bytes-desktop/trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/Users/sachinmaurya/Downloads/playpdf-builder/qa-artifacts/audit.spec.ts",
+                    "column": 50,
+                    "line": 195
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "45efdff6a4d2e1f7e786-03acd0ada3296898b1e4",
+          "file": "audit.spec.ts",
+          "line": 174,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-11T05:02:11.287Z",
+    "duration": 105921.632,
+    "expected": 22,
+    "skipped": 0,
+    "unexpected": 5,
+    "flaky": 0
+  }
+}

@@ -1,0 +1,56 @@
+.pad { position: relative; }
+.canvas {
+  width: 100%;
+  aspect-ratio: 8 / 3;
+  border: 1.5px dashed var(--control-line);
+  border-radius: 10px;
+  background: #fff;
+  touch-action: none;
+  cursor: crosshair;
+}
+.padHint {
+  position: absolute;
+  left: 16px;
+  bottom: 14px;
+  color: #8a948e;
+  font-size: 14px;
+  pointer-events: none;
+}
+.clear { position: absolute; right: 6px; top: 6px; }
+.swatch { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
+.fileInput { font-size: 14px; }
+.previewSig {
+  display: grid;
+  place-items: center;
+  padding: 10px;
+  border-radius: 10px;
+  background: #fff;
+  border: 1px solid var(--line);
+}
+.previewSig img { max-height: 70px; width: auto; }
+.row { display: grid; grid-template-columns: 1fr 1.4fr; gap: 12px; align-items: end; }
+.presets { display: flex; flex-wrap: wrap; gap: 4px; }
+.stage { margin: 0; display: grid; gap: 10px; justify-items: center; }
+.page {
+  position: relative;
+  width: min(100%, 520px);
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+}
+.page > img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.loading { display: grid; place-items: center; min-height: 300px; color: var(--muted); }
+.box {
+  position: absolute;
+  outline: 2px dashed var(--primary);
+  outline-offset: 2px;
+  border-radius: 2px;
+  cursor: grab;
+  background: rgb(37 99 235 / 0.06);
+}
+.box:focus-visible { outline: 3px solid var(--focus); }
+.box:active { cursor: grabbing; }
+.box img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; }

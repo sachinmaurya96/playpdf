@@ -1,0 +1,17 @@
+.slots { display: grid; gap: 14px; }
+@media (min-width: 640px) { .slots { grid-template-columns: 1fr 1fr; } }
+.slot { display: grid; gap: 8px; align-content: start; min-width: 0; }
+.slotTitle { font-size: 14px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+.slotFile { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-sunken); }
+.slotInfo { min-width: 0; }
+.slotName { font-weight: 600; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.results { display: grid; gap: 14px; border-top: 1px solid var(--line); padding-top: 16px; }
+.resHead { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+.resTitle { font-size: 18px; }
+.pages { list-style: none; display: grid; gap: 14px; }
+.page { display: grid; gap: 6px; padding: 14px; border: 1px solid var(--line); border-radius: 12px; }
+.pageTitle { display: flex; gap: 8px; align-items: center; font-size: 15px; }
+.diff { font-size: 15px; line-height: 1.7; color: var(--text); word-break: break-word; }
+.diff ins { text-decoration: none; background: var(--success-soft); color: var(--ink); border-bottom: 2px solid var(--success); padding: 0 2px; border-radius: 3px; }
+.diff del { background: var(--danger-soft); color: var(--ink); text-decoration: line-through; text-decoration-color: var(--danger); padding: 0 2px; border-radius: 3px; }
+.visual { width: min(100%, 440px); border: 1px solid var(--line); border-radius: 6px; margin-top: 6px; }

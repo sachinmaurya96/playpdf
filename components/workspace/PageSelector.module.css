@@ -1,0 +1,2 @@
+.quick { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px; }
+.quick :global(.btn-sm) { min-height: 32px; padding: 0 10px; font-size: 13px; }

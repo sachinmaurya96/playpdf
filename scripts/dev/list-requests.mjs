@@ -1,0 +1,11 @@
+import { chromium } from "@playwright/test";
+const b = await chromium.launch();
+const p = await b.newPage();
+p.on("request", (r) => console.log(r.method(), r.url().replace("http://localhost:4173", ""), r.resourceType()));
+await p.goto("http://localhost:4173/merge-pdf/", { waitUntil: "networkidle" });
+await p.locator('[data-ready]').waitFor();
+await p.locator('input[type=file]').setInputFiles(["tests/fixtures/generated/alpha.pdf","tests/fixtures/generated/beta.pdf"]);
+await p.waitForTimeout(800);
+await p.getByRole("button", { name: "Merge PDF" }).click();
+await p.getByRole("heading", { name: "Your merged PDF is ready" }).waitFor();
+await b.close();

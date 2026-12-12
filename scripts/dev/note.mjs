@@ -1,0 +1,17 @@
+import { chromium } from "@playwright/test";
+const b = await chromium.launch();
+const p = await b.newPage({ viewport: { width: 1280, height: 720 } });
+await p.goto("http://localhost:3217/studio/", { waitUntil: "networkidle" });
+await p.locator('input[type=file]').first().setInputFiles("tests/fixtures/generated/manual.pdf");
+await p.waitForTimeout(1500);
+await p.locator("[data-page-root]").nth(1).scrollIntoViewIfNeeded();
+await p.getByRole("tab", { name: "Annotate" }).click();
+await p.getByRole("button", { name: "Sticky note" }).click();
+const bb = await p.locator("[data-page-root]").nth(1).boundingBox();
+console.log("page2 box", bb);
+const hit = await p.evaluate(([x, y]) => { const el = document.elementFromPoint(x, y); return el?.className + " | " + el?.tagName; }, [bb.x + 400, bb.y + 100]);
+console.log("element at click:", hit);
+await p.mouse.click(bb.x + 400, bb.y + 100);
+await p.waitForTimeout(300);
+console.log("notes:", await p.locator('[data-type="note"]').count());
+await b.close();

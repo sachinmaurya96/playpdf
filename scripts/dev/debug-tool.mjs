@@ -1,0 +1,16 @@
+import { chromium } from "@playwright/test";
+const [url, file, run] = process.argv.slice(2);
+const b = await chromium.launch();
+const p = await b.newPage();
+p.on("console", (m) => { if (m.type() === "error" || m.text().includes("DEBUG")) console.log("console:", m.type(), m.text().slice(0, 500)); });
+p.on("pageerror", (e) => console.log("pageerror:", e.message));
+p.on("worker", (w) => w.on("console", (m) => console.log("worker console:", m.text().slice(0, 500))));
+await p.goto(url);
+await p.locator("[data-ready]").waitFor();
+await p.locator('input[type=file]').first().setInputFiles(file);
+await p.waitForTimeout(1500);
+await p.getByLabel("Password to open the PDF").fill("abcd1234");
+await p.getByLabel("Confirm password").fill("abcd1234");
+await p.getByRole("button", { name: run, exact: true }).click();
+await p.waitForTimeout(5000);
+await b.close();

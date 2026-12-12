@@ -1,0 +1,33 @@
+.suffixWrap { position: relative; display: flex; }
+.suffixInput { padding-right: 52px; }
+.suffix {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--muted);
+  font-size: 15px;
+  pointer-events: none;
+}
+.mono { font-variant-numeric: tabular-nums; color: var(--ink); word-break: break-all; }
+.inlineRange { display: grid; gap: 4px; margin-top: 8px; max-width: 280px; }
+.inlineRange label { font-size: 13px; font-weight: 600; color: var(--text); }
+.inlineRange input { min-height: 36px; padding: 6px 10px; font-size: 14px; }
+.inlineRange .err { font-size: 12px; color: var(--danger); }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.row4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+@media (min-width: 420px) {
+  .row4 { grid-template-columns: repeat(4, 1fr); }
+}
+.sideBySide { display: flex; gap: 10px; align-items: center; }
+.sideBySide output { min-width: 3.5em; text-align: right; font-variant-numeric: tabular-nums; color: var(--ink); font-weight: 600; font-size: 14px; }
+.subsetToggle {
+  justify-self: start;
+  margin-top: 4px;
+  font-size: 13px;
+  min-height: 28px;
+  background: none;
+  border: 0;
+  padding: 0;
+}
+.subsetToggle:disabled { color: var(--muted); }

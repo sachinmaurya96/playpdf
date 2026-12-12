@@ -1,0 +1,88 @@
+.hero {
+  display: grid;
+  gap: 40px;
+  padding-top: 40px;
+  padding-bottom: 24px;
+  align-items: center;
+}
+.heroText { display: grid; gap: 20px; justify-items: start; max-width: 620px; }
+.heroTitle { margin-top: 2px; }
+.accent { color: var(--primary); display: block; }
+.heroLead { max-width: 33em; color: var(--text); }
+.heroActions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; }
+.assurance {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.assurance svg { color: var(--primary); flex: none; }
+.heroArt { width: 100%; max-width: 560px; justify-self: center; }
+
+@media (max-width: 559px) {
+  .heroActions { display: grid; width: 100%; }
+  .heroActions :global(.btn) { width: 100%; }
+}
+
+@media (min-width: 1024px) {
+  .hero {
+    grid-template-columns: minmax(0, 55fr) minmax(0, 45fr);
+    gap: 56px;
+    padding-top: 64px;
+    padding-bottom: 8px;
+  }
+  .heroArt { justify-self: end; }
+}
+
+/* Sections */
+.section { padding-top: var(--section-gap); }
+.sectionHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px 24px;
+  margin-bottom: 28px;
+}
+.sectionLead { margin-top: 10px; }
+.toolGrid {
+  list-style: none;
+  display: grid;
+  gap: 16px;
+  grid-template-columns: 1fr;
+}
+.toolGrid > li { display: grid; }
+@media (min-width: 600px) {
+  .toolGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 1024px) {
+  .toolGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+}
+
+/* Closing call to action */
+.closing { padding-top: var(--section-gap); }
+.closingInner {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: 16px;
+  padding: 56px 24px;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.closingTitle { max-width: 16em; }
+.closingInner :global(.btn) { margin-top: 8px; }
+@media (min-width: 768px) {
+  .closingInner { padding: 80px 32px; }
+}
+
+/* Studio showcase */
+.studio { display: grid; gap: 36px; align-items: center; }
+.studioText { display: grid; gap: 16px; justify-items: start; }
+.studioList { list-style: none; display: grid; gap: 8px; margin: 4px 0; }
+.studioList li { display: flex; gap: 10px; align-items: flex-start; color: var(--text); }
+.studioList svg { color: var(--primary); flex: none; margin-top: 4px; }
+@media (min-width: 1024px) {
+  .studio { grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr); gap: 56px; }
+}

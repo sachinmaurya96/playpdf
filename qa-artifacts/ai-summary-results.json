@@ -1,0 +1,208 @@
+{
+  "config": {
+    "argv": [
+      "/usr/local/bin/node",
+      "/Users/sachinmaurya/Downloads/playpdf-builder/node_modules/.bin/playwright",
+      "test",
+      "-c",
+      "qa-artifacts/ai.config.ts",
+      "--grep",
+      "independent"
+    ],
+    "configFile": "/Users/sachinmaurya/Downloads/playpdf-builder/qa-artifacts/ai.config.ts",
+    "rootDir": "/Users/sachinmaurya/Downloads/playpdf-builder/qa-artifacts",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/Users/sachinmaurya/Downloads/playpdf-builder/qa-artifacts/ai-traces",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "real-model-chromium",
+        "name": "real-model-chromium",
+        "testDir": "/Users/sachinmaurya/Downloads/playpdf-builder/qa-artifacts",
+        "testIgnore": [],
+        "testMatch": [
+          "ai.spec.ts"
+        ],
+        "timeout": 600000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "/Users/sachinmaurya/Downloads/playpdf-builder/qa-artifacts/ai-traces",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "real-model-chromium",
+        "testDir": "/Users/sachinmaurya/Downloads/playpdf-builder/qa-artifacts",
+        "snapshotDir": "/Users/sachinmaurya/Downloads/playpdf-builder/qa-artifacts",
+        "testIgnore": [],
+        "testMatch": "ai.spec.ts",
+        "timeout": 600000,
+        "use": {
+          "baseURL": "http://localhost:4175",
+          "acceptDownloads": true,
+          "trace": "retain-on-failure",
+          "screenshot": "only-on-failure",
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.8154.6 Safari/537.36",
+          "viewport": {
+            "width": 1440,
+            "height": 1000
+          },
+          "screen": {
+            "width": 1920,
+            "height": 1080
+          },
+          "deviceScaleFactor": 1,
+          "isMobile": false,
+          "hasTouch": false,
+          "defaultBrowserType": "chromium"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": "real-model-chromium"
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "./ai-summary-results.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.65.2",
+    "workers": 1,
+    "webServer": {
+      "command": "node scripts/serve-static.mjs out 4175",
+      "cwd": "/Users/sachinmaurya/Downloads/playpdf-builder",
+      "port": 4175,
+      "reuseExistingServer": true
+    }
+  },
+  "suites": [
+    {
+      "title": "ai.spec.ts",
+      "file": "ai.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "independent AI summary download and Studio rewrite preview",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 600000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "real-model-chromium",
+              "projectName": "real-model-chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 265608,
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByRole('heading', { name: 'Your summary is ready' })\nExpected: visible\nTimeout: 120000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" getByRole('heading', { name: 'Your summary is ready' }) with timeout 120000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('heading', { name: 'Your summary is ready' })\u001b[22m\n",
+                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByRole('heading', { name: 'Your summary is ready' })\nExpected: visible\nTimeout: 120000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" getByRole('heading', { name: 'Your summary is ready' }) with timeout 120000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('heading', { name: 'Your summary is ready' })\u001b[22m\n\n    at /Users/sachinmaurya/Downloads/playpdf-builder/qa-artifacts/ai.spec.ts:74:73",
+                    "location": {
+                      "file": "/Users/sachinmaurya/Downloads/playpdf-builder/qa-artifacts/ai.spec.ts",
+                      "column": 73,
+                      "line": 74
+                    },
+                    "snippet": " \u001b[90m 72 |\u001b[39m  \u001b[36mawait\u001b[39m loadModel(page)\u001b[33m;\u001b[39m\n \u001b[90m 73 |\u001b[39m  \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mgetByRole(\u001b[32m'button'\u001b[39m\u001b[33m,\u001b[39m{name\u001b[33m:\u001b[39m\u001b[32m'Summarise'\u001b[39m\u001b[33m,\u001b[39mexact\u001b[33m:\u001b[39m\u001b[36mtrue\u001b[39m})\u001b[33m.\u001b[39mclick()\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 74 |\u001b[39m  \u001b[36mawait\u001b[39m expect(page\u001b[33m.\u001b[39mgetByRole(\u001b[32m'heading'\u001b[39m\u001b[33m,\u001b[39m{name\u001b[33m:\u001b[39m\u001b[32m'Your summary is ready'\u001b[39m}))\u001b[33m.\u001b[39mtoBeVisible({timeout\u001b[33m:\u001b[39m\u001b[35m120000\u001b[39m})\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                                                                         \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 75 |\u001b[39m  \u001b[36mconst\u001b[39m dl\u001b[33m=\u001b[39mpage\u001b[33m.\u001b[39mwaitForEvent(\u001b[32m'download'\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m 76 |\u001b[39m  \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mgetByRole(\u001b[32m'button'\u001b[39m\u001b[33m,\u001b[39m{name\u001b[33m:\u001b[39m\u001b[35m/^Download/\u001b[39m})\u001b[33m.\u001b[39mfirst()\u001b[33m.\u001b[39mclick()\u001b[33m;\u001b[39m\n \u001b[90m 77 |\u001b[39m  \u001b[36mconst\u001b[39m text\u001b[33m=\u001b[39m\u001b[36mnew\u001b[39m \u001b[33mTextDecoder\u001b[39m()\u001b[33m.\u001b[39mdecode(\u001b[36mawait\u001b[39m downloadBytes(\u001b[36mawait\u001b[39m dl))\u001b[33m;\u001b[39m"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/Users/sachinmaurya/Downloads/playpdf-builder/qa-artifacts/ai.spec.ts",
+                        "column": 73,
+                        "line": 74
+                      },
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByRole('heading', { name: 'Your summary is ready' })\nExpected: visible\nTimeout: 120000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" getByRole('heading', { name: 'Your summary is ready' }) with timeout 120000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('heading', { name: 'Your summary is ready' })\u001b[22m\n\n\n  72 |  await loadModel(page);\n  73 |  await page.getByRole('button',{name:'Summarise',exact:true}).click();\n> 74 |  await expect(page.getByRole('heading',{name:'Your summary is ready'})).toBeVisible({timeout:120000});\n     |                                                                         ^\n  75 |  const dl=page.waitForEvent('download');\n  76 |  await page.getByRole('button',{name:/^Download/}).first().click();\n  77 |  const text=new TextDecoder().decode(await downloadBytes(await dl));\n    at /Users/sachinmaurya/Downloads/playpdf-builder/qa-artifacts/ai.spec.ts:74:73"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-11T04:46:25.037Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "/Users/sachinmaurya/Downloads/playpdf-builder/qa-artifacts/ai-traces/ai-independent-AI-summary--a1f2a--and-Studio-rewrite-preview-real-model-chromium/test-failed-1.png"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/Users/sachinmaurya/Downloads/playpdf-builder/qa-artifacts/ai-traces/ai-independent-AI-summary--a1f2a--and-Studio-rewrite-preview-real-model-chromium/error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "/Users/sachinmaurya/Downloads/playpdf-builder/qa-artifacts/ai-traces/ai-independent-AI-summary--a1f2a--and-Studio-rewrite-preview-real-model-chromium/trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/Users/sachinmaurya/Downloads/playpdf-builder/qa-artifacts/ai.spec.ts",
+                    "column": 73,
+                    "line": 74
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "f4c16ad2df3b1859900b-f57bc58151c4fbdbffaa",
+          "file": "ai.spec.ts",
+          "line": 68,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-11T04:46:24.254Z",
+    "duration": 267105.20800000004,
+    "expected": 0,
+    "skipped": 0,
+    "unexpected": 1,
+    "flaky": 0
+  }
+}

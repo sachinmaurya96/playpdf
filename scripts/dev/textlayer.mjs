@@ -1,0 +1,10 @@
+import { chromium } from "@playwright/test";
+const b = await chromium.launch();
+const p = await b.newPage({ viewport: { width: 1440, height: 900 } });
+p.on("console", (m) => m.type() === "error" && console.log("console:", m.text().slice(0, 300)));
+p.on("pageerror", (e) => console.log("pageerror:", e.message));
+await p.goto("http://localhost:3217/studio/", { waitUntil: "networkidle" });
+await p.locator('input[type=file]').first().setInputFiles("tests/fixtures/generated/manual.pdf");
+await p.waitForTimeout(3000);
+console.log(await p.evaluate(() => [...document.querySelectorAll("[data-page-root]")].map((el) => ({ spans: el.querySelectorAll(".textLayer span").length, layer: !!el.querySelector(".textLayer"), cls: el.querySelector("[class*=textLayer]")?.className, html: el.querySelector("[class*=textLayer]")?.innerHTML.slice(0, 200) }))));
+await b.close();

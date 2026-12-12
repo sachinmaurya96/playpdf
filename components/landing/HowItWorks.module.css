@@ -1,0 +1,230 @@
+.section { padding-top: var(--section-gap); }
+.head { display: grid; gap: 12px; max-width: 640px; margin-bottom: 36px; }
+
+.show {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-art);
+  background: var(--surface);
+  box-shadow: var(--shadow-raised);
+  overflow: hidden;
+}
+
+/* ---------- Stage: the 3D scene, with labels pinned to it ---------- */
+.stage {
+  --glow: var(--surface);
+  position: relative;
+  aspect-ratio: 1 / 1.12;
+  overflow: hidden;
+  isolation: isolate;
+  background:
+    radial-gradient(75% 65% at 50% 45%, var(--glow), transparent 78%),
+    linear-gradient(180deg, var(--stage), var(--canvas));
+}
+:global([data-theme="dark"]) .stage { --glow: var(--surface-muted); }
+@media (min-width: 640px) { .stage { aspect-ratio: 16 / 10; } }
+@media (min-width: 1000px) { .stage { aspect-ratio: 1.9 / 1; } }
+
+.canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 700ms var(--ease-standard);
+}
+.stage:not([data-mode="flat"]) .canvas { opacity: 1; }
+
+.tag { margin: 0; position: relative; z-index: 1; }
+.host {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: max-content;
+  max-width: 290px;
+  padding: 8px 14px 8px 8px;
+  border: 1px dashed var(--control-line);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: var(--shadow-raised);
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.35;
+}
+.host strong { display: block; font-weight: 600; }
+.hostText { display: block; color: var(--muted); font-size: 13px; }
+.hostIcon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: var(--accent-soft);
+  color: var(--primary);
+}
+.beam {
+  width: max-content;
+  max-width: 200px;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+.beam span {
+  display: block;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+}
+.device {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  width: max-content;
+  padding: 3px 12px;
+  border-radius: 99px;
+  background: var(--ink);
+  color: var(--canvas);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.6;
+  white-space: nowrap;
+}
+
+/* Live captions that follow the file (decorative; the steps below carry the text) */
+.chip {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 12px 5px 10px;
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  background: var(--surface);
+  box-shadow: var(--shadow-float);
+  color: var(--ink);
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 220ms var(--ease-standard);
+}
+.chip::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 2px;
+  background: var(--primary);
+  rotate: 45deg;
+}
+.chip[data-on] { opacity: 1; }
+.toolChip { border-color: transparent; background: var(--accent-soft); color: var(--primary-hover); box-shadow: none; }
+.stage[data-mode="flat"] .chip,
+.stage[data-mode="still"] .chip { display: none; }
+
+/* Live and still: the scene positions the labels every frame */
+.stage:not([data-mode="flat"]) .tag {
+  position: absolute;
+  left: 0;
+  top: 0;
+  will-change: transform;
+}
+.stage[data-compact] .host { max-width: 250px; padding: 6px 12px 6px 6px; font-size: 13px; }
+.stage[data-compact] .hostText { font-size: 12px; }
+.stage[data-compact] .hostIcon { width: 30px; height: 30px; }
+.stage[data-compact] .chip { font-size: 12px; }
+/* Small stages: the beam's label sits at the bottom, clear of the scene */
+.stage[data-compact]:not([data-mode="flat"]) .beam {
+  top: auto;
+  bottom: 12px;
+  left: 50%;
+  max-width: calc(100% - 32px);
+  transform: translateX(-50%) !important;
+  text-align: center;
+}
+
+/* Flat: no JavaScript or WebGL (or before the scene loads): a simple diagram */
+.stage[data-mode="flat"] {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+}
+.stage[data-mode="flat"] .tag { transform: none !important; }
+.stage[data-mode="flat"] .beam {
+  max-width: 260px;
+  padding: 36px 0;
+  text-align: center;
+}
+.stage[data-mode="flat"] .beam::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  border-left: 2px dashed var(--control-line);
+}
+
+/* ---------- Steps: chapters of the loop, with a progress bar each ---------- */
+.steps {
+  list-style: none;
+  display: grid;
+  border-top: 1px solid var(--line);
+}
+.step {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  column-gap: 12px;
+  row-gap: 8px;
+  padding: 22px 20px 24px;
+  transition: background-color var(--dur-panel) var(--ease-standard);
+}
+.step + .step { border-top: 1px solid var(--line); }
+.track {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -1px;
+  height: 3px;
+  overflow: hidden;
+}
+.step + .step .track { top: -1px; }
+.fill {
+  display: block;
+  height: 100%;
+  background: var(--primary);
+  transform-origin: 0 50%;
+  transform: scaleX(var(--p, 0));
+}
+.show:not([data-mode="live"]) .track { display: none; }
+.num {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: var(--accent-soft);
+  color: var(--primary);
+  font-weight: 700;
+  font-size: 15px;
+  transition: background-color var(--dur-panel), color var(--dur-panel);
+}
+.title { font-size: 19px; line-height: 1.3; }
+.body { grid-column: 1 / -1; color: var(--muted); font-size: 15px; line-height: 1.55; max-width: 40ch; }
+.step[data-active] { background: var(--accent-softer); }
+.step[data-active] .num { background: var(--primary); color: var(--on-primary); }
+
+@media (min-width: 900px) {
+  .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .step { align-content: start; padding: 26px 28px 30px; }
+  .step + .step { border-top: 0; border-left: 1px solid var(--line); }
+}
