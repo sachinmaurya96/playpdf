@@ -3,9 +3,10 @@ import type { ExportOptions, ExportPage } from "@/engines/pdf/studio-export";
 import { ToolError } from "../errors";
 import { runPdfJob, runQpdfJob, type StageInfo } from "../jobs";
 import { assets } from "./store";
-import { visualSize, type StudioState } from "./types";
+import { visualSize, type StudioState, type TextObject } from "./types";
 import { FONT_DIR, filesFor } from "./fonts";
 import { originalTextAppearance } from "./text-appearance";
+import { loadFonts, paragraphLines } from "./text-metrics";
 
 export type ExportFormat = "pdf" | "pdf-pages" | "jpg" | "png" | "txt" | "md" | "json";
 
@@ -129,6 +130,11 @@ async function compose(
     }
     opts.pages.push(ep);
   }
+  // Edited paragraphs from a PDF break their lines where the page view does, measured in
+  // the same (loaded) fonts.
+  const browser = typeof document !== "undefined";
+  const reflowed = (o: Obj) => browser && o.type === "text" && !!o.appearance?.lines && !originalTextAppearance(o);
+  if (browser) await loadFonts(state.objects.filter((o) => reflowed(o) && pages.some((p) => p.id === o.pageId)) as TextObject[]);
   for (const o of state.objects) {
     const idx = pages.findIndex((p) => p.id === o.pageId);
     if (idx < 0 || !keep(o)) continue;
@@ -162,7 +168,7 @@ async function compose(
       opts.fonts[file] = inputs.length;
       inputs.push(await res.arrayBuffer());
     }
-    opts.objects.push({ ...o, pageIndex: idx });
+    opts.objects.push({ ...o, pageIndex: idx, ...(reflowed(o) && { wrap: paragraphLines(o as TextObject) }) });
   }
   const [out] = await runPdfJob("studio-export", inputs, opts, { signal, onStage: stage });
   return out.bytes;

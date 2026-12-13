@@ -10,6 +10,7 @@ import "regenerator-runtime/runtime";
 import fontkit from "@pdf-lib/fontkit";
 import { ToolError } from "@/lib/errors";
 import { UnsupportedText, fontRuns, type FontRun } from "@/lib/studio/fonts";
+import { justifyGap, wrapLines, type WrappedLine } from "@/lib/studio/wrap";
 import type { FontFamily, StudioObject, TextObject } from "@/lib/studio/types";
 import { originalTextAppearance } from "@/lib/studio/text-appearance";
 import { createPdf, loadPdf, normalizeRotation, savePdf, visualFrame, visualToPdf, type Progress, type VisualFrame } from "./core";
@@ -39,8 +40,11 @@ export interface ExportOptions {
   pages: ExportPage[];
   /** Embedded font files by file name (see lib/studio/fonts) to input index. */
   fonts?: Record<string, number>;
-  /** Objects with `pageIndex` into `pages`. */
-  objects: (StudioObject & { pageIndex: number })[];
+  /**
+   * Objects with `pageIndex` into `pages`. `wrap` holds the line breaks of an edited PDF
+   * paragraph as the page view laid it out, so the file breaks lines in the same places.
+   */
+  objects: (StudioObject & { pageIndex: number; wrap?: WrappedLine[] })[];
 }
 
 function hex(c: string) {
@@ -54,25 +58,6 @@ const FONT_MAP: Partial<Record<FontFamily, [StandardFonts, StandardFonts, Standa
   Times: [StandardFonts.TimesRoman, StandardFonts.TimesRomanBold, StandardFonts.TimesRomanItalic, StandardFonts.TimesRomanBoldItalic],
   Courier: [StandardFonts.Courier, StandardFonts.CourierBold, StandardFonts.CourierOblique, StandardFonts.CourierBoldOblique],
 };
-
-/** Wraps text into lines that fit `width` at `size`. `font` may be a width function (text in several fonts). */
-export function wrapText(text: string, font: PDFFont | ((s: string) => number), size: number, width: number): string[] {
-  const measure = typeof font === "function" ? font : (t: string) => font.widthOfTextAtSize(t, size);
-  const lines: string[] = [];
-  for (const para of text.split("\n")) {
-    const words = para.split(/(\s+)/);
-    let line = "";
-    for (const w of words) {
-      const next = line + w;
-      if (line && measure(next.trimEnd()) > width && w.trim()) {
-        lines.push(line.trimEnd());
-        line = w.trimStart();
-      } else line = next;
-    }
-    lines.push(line.trimEnd());
-  }
-  return lines;
-}
 
 class Placer {
   constructor(
@@ -97,7 +82,8 @@ class Placer {
   }
 }
 
-async function drawText(doc: PDFDocument, page: PDFPage, frame: VisualFrame, o: TextObject, fonts: Map<string, PDFFont>, inputs: Uint8Array[], files: Record<string, number>) {
+/** `original`: the PDF's own glyphs are drawn as a picture, and these words go invisibly where its lines were. */
+async function drawText(doc: PDFDocument, page: PDFPage, frame: VisualFrame, o: TextObject & { wrap?: WrappedLine[] }, fonts: Map<string, PDFFont>, inputs: Uint8Array[], files: Record<string, number>, original = false) {
   const split = (t: string): FontRun[] => {
     try {
       return fontRuns(o.font, o.bold, o.italic, t);
@@ -139,31 +125,57 @@ async function drawText(doc: PDFDocument, page: PDFPage, frame: VisualFrame, o: 
   const pad = 2;
   const lineH = o.size * o.lineHeight;
   const ascent = font.heightAtSize(o.size, { descender: false });
-  const lines = originalTextAppearance(o) ? o.text.split("\n") : wrapText(o.text, (t) => width(t), o.size, Math.max(1, o.w - pad * 2 - (o.letterSpacing ?? 0) * 4));
-  lines.forEach((line, i) => {
-    const ls = o.letterSpacing ?? 0;
-    const tw = width(line, ls);
-    const lx = o.align === "center" ? (o.w - tw) / 2 : o.align === "right" ? o.w - pad - tw : pad;
-    const ly = pad + i * lineH + ascent + (lineH - o.size) / 2;
-    let cx = lx;
-    for (const r of pieces(line)) {
+  const ls = o.letterSpacing ?? 0;
+  const draw = (t: string, x: number, y: number) => {
+    for (const r of pieces(t)) {
       if (ls) {
         // Letter spacing: place each character individually along the line.
         for (const ch of r.text) {
-          const at = p.pt(cx, ly);
+          const at = p.pt(x, y);
           page.drawText(ch, { x: at.x, y: at.y, size: o.size, font: r.font, color: hex(o.color), opacity: o.opacity, rotate: p.angle });
-          cx += r.font.widthOfTextAtSize(ch, o.size) + ls;
+          x += r.font.widthOfTextAtSize(ch, o.size) + ls;
         }
       } else {
         // One run per font: Hindi text is shaped as a whole word, not letter by letter.
-        const at = p.pt(cx, ly);
+        const at = p.pt(x, y);
         page.drawText(r.text, { x: at.x, y: at.y, size: o.size, font: r.font, color: hex(o.color), opacity: o.opacity, rotate: p.angle });
-        cx += r.font.widthOfTextAtSize(r.text, o.size);
+        x += r.font.widthOfTextAtSize(r.text, o.size);
       }
     }
-    if (o.underline && line) {
+    return x;
+  };
+  if (original && o.appearance?.lines) {
+    // An untouched paragraph: each original line's words where that line was.
+    for (const l of o.appearance.lines) draw(l.text, l.x, l.baseline);
+    if (o.link) addLink(doc, page, frame, o);
+    return;
+  }
+  // Text from an uploaded PDF keeps its original baselines. A single line never wraps (it
+  // grows instead); a paragraph re-wraps at its width, with its first-line indent.
+  const fromPdf = o.appearance?.baseline !== undefined;
+  const para = !!o.appearance?.lines;
+  const indent = para ? Math.max(0, o.appearance!.lines![0].x - pad) : 0;
+  const room = Math.max(1, o.w - pad * 2 - (fromPdf ? 0 : ls * 4));
+  const lines: WrappedLine[] = fromPdf && !para
+    ? o.text.split("\n").map((text) => ({ text, start: 0, end: true }))
+    : (o.wrap ?? wrapLines(o.text, (t) => width(t, ls), room, indent));
+  lines.forEach((line, i) => {
+    const tw = width(line.text, ls);
+    const first = i === 0 && (o.align === "left" || o.align === "justify") ? indent : 0;
+    const gap = o.align === "justify" ? justifyGap(line, tw, room - first) : 0;
+    const lx = o.align === "center" ? (o.w - tw) / 2 : o.align === "right" ? o.w - pad - tw : pad + first;
+    const ly = fromPdf ? o.appearance!.baseline! + i * lineH : pad + i * lineH + ascent + (lineH - o.size) / 2;
+    if (gap) {
+      // Justified: the extra room goes into the spaces, as on screen.
+      let x = lx;
+      for (const part of line.text.split(/( +)/)) {
+        if (part.startsWith(" ")) x += width(part, ls) + ls + gap * part.length;
+        else if (part) x = draw(part, x, ly);
+      }
+    } else draw(line.text, lx, ly);
+    if (o.underline && line.text) {
       const a = p.pt(lx, ly + o.size * 0.12);
-      const b = p.pt(lx + tw, ly + o.size * 0.12);
+      const b = p.pt(lx + (gap ? room - first : tw), ly + o.size * 0.12);
       page.drawLine({ start: a, end: b, thickness: Math.max(0.5, o.size / 16), color: hex(o.color), opacity: o.opacity });
     }
   });
@@ -273,7 +285,7 @@ export async function exportStudio(inputs: Uint8Array[], opts: ExportOptions, on
           page.drawImage(img, { x: bl.x, y: bl.y, width: o.w, height: o.h, rotate: p.angle, opacity: o.opacity });
         }
         // Retain selectable/searchable words without drawing substitute glyphs.
-        await drawText(out, page, frame, appearance ? { ...o, opacity: 0 } : o, fonts, inputs, opts.fonts ?? {});
+        await drawText(out, page, frame, appearance ? { ...o, opacity: 0 } : o, fonts, inputs, opts.fonts ?? {}, !!appearance);
         break;
       }
       case "image": {

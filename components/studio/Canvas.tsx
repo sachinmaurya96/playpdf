@@ -1,6 +1,6 @@
 "use client";
 
-import { memo, useCallback, useEffect, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { RenderTask } from "pdfjs-dist";
 import { Copy, Eraser, Highlighter, Pencil, Sparkles, Strikethrough, Type, Underline } from "lucide-react";
 import {
@@ -9,6 +9,8 @@ import {
 import { getDoc } from "@/lib/studio/docs";
 import { FONTS } from "@/lib/studio/fonts";
 import { originalTextAppearance } from "@/lib/studio/text-appearance";
+import { baselineShift, lineBottom, paragraphIndent, paragraphLines, textWidth, useFontsVersion } from "@/lib/studio/text-metrics";
+import { justifyGap } from "@/lib/studio/wrap";
 import { assets } from "@/lib/studio/store";
 import { visualSize, type StudioObject, type StudioPage, type TextObject } from "@/lib/studio/types";
 import { Composer, FormatBar } from "./Writer";
@@ -60,8 +62,32 @@ interface Props {
   onToolDone: () => void;
   onCurrentPage: (index: number) => void;
   onAskAi: (text: string) => void;
-  onEditSource: (pageId: string, immediate?: boolean) => void;
+  /** Messages for the status line (and a short notice), e.g. after making a page editable. */
+  onNotice: (text: string, error?: boolean) => void;
   scrollRef: React.RefObject<HTMLDivElement | null>;
+}
+
+/** Where the cursor (or a selected range) goes when a text box opens for editing. */
+type Caret = number | [number, number] | null;
+
+/** A DOM position inside a rendered text box as an offset into its text. */
+function textOffset(el: Element, node: Node, offset: number): number | null {
+  if (!el.contains(node)) return null;
+  // A paragraph shows each line separately: count from the start of the whole text.
+  const line = (node instanceof Element ? node : node.parentElement)?.closest("[data-start]");
+  return offset + (line && el.contains(line) ? Number(line.getAttribute("data-start")) || 0 : 0);
+}
+
+/** The character position under a point in a rendered text element, if it can be found. */
+function caretFromPoint(el: Element, x: number, y: number): number | null {
+  const d = document as Document & {
+    caretPositionFromPoint?: (x: number, y: number) => { offsetNode: Node; offset: number } | null;
+    caretRangeFromPoint?: (x: number, y: number) => Range | null;
+  };
+  const pos = d.caretPositionFromPoint?.(x, y);
+  const range = pos ? null : d.caretRangeFromPoint?.(x, y);
+  const hit = pos ? { node: pos.offsetNode, offset: pos.offset } : range ? { node: range.startContainer, offset: range.startOffset } : null;
+  return hit ? textOffset(el, hit.node, hit.offset) : null;
 }
 
 const SNAP = 5;
@@ -74,12 +100,64 @@ export function newText(pageId: string, x: number, y: number, text = "Type here"
   };
 }
 
-export function Canvas({ zoom, tool, toolStyle, layout, onToolDone, onCurrentPage, onAskAi, onEditSource, scrollRef }: Props) {
+export function Canvas({ zoom, tool, toolStyle, layout, onToolDone, onCurrentPage, onAskAi, onNotice, scrollRef }: Props) {
   const pages = useStudio((s) => s.pages);
   const locked = useStudio((s) => !!s.locked);
-  const [editing, setEditing] = useState<string | null>(null);
+  const [editing, setEditingId] = useState<string | null>(null);
+  // Where the cursor goes when editing starts (the character that was double-clicked).
+  const [caret, setCaret] = useState<Caret>(null);
+  const setEditing = useCallback((id: string | null, at: Caret = null) => {
+    setCaret(at);
+    setEditingId(id);
+  }, []);
+  const [converting, setConverting] = useState<string | null>(null);
+  // A double-tap can arrive both as taps and as a double-click: convert once.
+  const convertingRef = useRef(false);
+
+  /**
+   * Makes an uploaded page's text editable in place (no dialog). With a point, the line
+   * under it opens for editing with the cursor at that character.
+   */
+  async function convertAndEdit(pageId: string, at?: { x: number; y: number }) {
+    if (convertingRef.current || locked) return;
+    convertingRef.current = true;
+    window.getSelection()?.removeAllRanges();
+    setSel(null);
+    setConverting(pageId);
+    try {
+      const { makeTextEditable } = await import("@/lib/studio/reconstruct");
+      await makeTextEditable([pageId], () => {});
+      onNotice(`This page is editable: ${matchMedia("(pointer: coarse)").matches ? "double-tap" : "double-click"} any text to change it.`);
+      if (at) {
+        // Wait for the new lines to be drawn, then open the one that was double-clicked.
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+          const hit = document.elementsFromPoint(at.x, at.y).find((el) => el.closest("[data-object-id]") && el.closest(`[data-page-id="${pageId}"]`));
+          const obj = hit?.closest<HTMLElement>("[data-object-id]");
+          if (!obj?.dataset.objectId) return;
+          // Selected too, so its formatting bar is there while typing.
+          select([obj.dataset.objectId]);
+          setEditing(obj.dataset.objectId, caretFromPoint(obj, at.x, at.y));
+        }));
+      }
+    } catch (e) {
+      const { toToolError } = await import("@/lib/errors");
+      const err = toToolError(e);
+      onNotice(err.detail ?? "This page's text couldn't be made editable. The page is unchanged.", true);
+    } finally {
+      convertingRef.current = false;
+      setConverting(null);
+    }
+  }
   const [menu, setMenu] = useState<{ x: number; y: number; id: string } | null>(null);
   const [sel, setSel] = useState<{ pageId: string; objectId?: string; rects: { x: number; y: number; w: number; h: number }[]; text: string; top: number; left: number } | null>(null);
+  const floatBar = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const el = floatBar.current;
+    if (!el || !sel) return;
+    // The whole bar stays on screen: centred on words near a phone's edge it would spill over.
+    const half = el.offsetWidth / 2;
+    el.style.left = `${Math.min(Math.max(sel.left, half + 8), window.innerWidth - half - 8)}px`;
+  }, [sel]);
 
   // Track the page nearest the top of the viewport for the status bar.
   useEffect(() => {
@@ -156,16 +234,31 @@ export function Canvas({ zoom, tool, toolStyle, layout, onToolDone, onCurrentPag
             tool={tool}
             toolStyle={toolStyle}
             editing={editing}
+            caret={caret}
             setEditing={setEditing}
             onToolDone={onToolDone}
             onMenu={setMenu}
-            onEditSource={(immediate) => { setSel(null); onEditSource(p.id, immediate); }}
+            converting={converting === p.id}
+            onEditSource={(at) => void convertAndEdit(p.id, at)}
           />
         ))}
       </div>
       {sel && !editing && (
-        <div className={styles.floatBar} style={{ top: Math.max(8, sel.top - 48), left: sel.left }} role="toolbar" aria-label="Selected text" onPointerDown={(e) => { e.preventDefault(); e.stopPropagation(); }}>
-          <button type="button" disabled={locked} onClick={() => { if (sel.objectId) setEditing(sel.objectId); else onEditSource(sel.pageId); setSel(null); }}><Type size={16} aria-hidden="true" /> Edit text</button>
+        <div ref={floatBar} className={styles.floatBar} style={{ top: Math.max(8, sel.top - 48), left: sel.left }} role="toolbar" aria-label="Selected text" onPointerDown={(e) => { e.preventDefault(); e.stopPropagation(); }}>
+          <button type="button" disabled={locked} onClick={() => {
+            if (sel.objectId) {
+              const box = document.querySelector(`[data-object-id="${sel.objectId}"]`);
+              const range = window.getSelection()?.rangeCount ? window.getSelection()!.getRangeAt(0) : null;
+              const a = box && range ? textOffset(box, range.startContainer, range.startOffset) : null;
+              const b = box && range ? textOffset(box, range.endContainer, range.endOffset) : null;
+              select([sel.objectId]);
+              setEditing(sel.objectId, a !== null && b !== null ? [a, b] : a);
+            } else {
+              const r = window.getSelection()?.rangeCount ? window.getSelection()!.getRangeAt(0).getClientRects()[0] : undefined;
+              void convertAndEdit(sel.pageId, r ? { x: r.left + Math.min(4, r.width / 2), y: r.top + r.height / 2 } : undefined);
+            }
+            setSel(null);
+          }}><Type size={16} aria-hidden="true" /> Edit text</button>
           <button type="button" onClick={() => markSelection("highlight")} title="Highlight">
             <Highlighter size={16} aria-hidden="true" /> Highlight
           </button>
@@ -252,9 +345,11 @@ const PageView = memo(function PageView({
   tool,
   toolStyle,
   editing,
+  caret,
   setEditing,
   onToolDone,
   onMenu,
+  converting,
   onEditSource,
 }: {
   page: StudioPage;
@@ -263,10 +358,13 @@ const PageView = memo(function PageView({
   tool: Tool;
   toolStyle: ToolStyle;
   editing: string | null;
-  setEditing: (id: string | null) => void;
+  caret: Caret;
+  setEditing: (id: string | null, caret?: Caret) => void;
   onToolDone: () => void;
   onMenu: (m: { x: number; y: number; id: string }) => void;
-  onEditSource: (immediate?: boolean) => void;
+  converting: boolean;
+  /** Makes this page's text editable; with a point, opens the line there. */
+  onEditSource: (at?: { x: number; y: number }) => void;
 }) {
   const objects = useStudio((s) => s.objects);
   const selection = useStudio((s) => s.selection);
@@ -419,22 +517,28 @@ const PageView = memo(function PageView({
   }
 
   // Moving, resizing and rotating selected objects.
-  const drag = useRef<{ kind: "move" | "resize" | "rotate"; handle?: string; x0: number; y0: number; orig: Map<string, StudioObject> } | null>(null);
+  const lastTap = useRef<{ t: number; x: number; y: number } | null>(null);
+  const press = useRef<{ id: string; x: number; y: number } | null>(null);
+  const drag = useRef<{ kind: "move" | "resize" | "rotate"; handle?: string; x0: number; y0: number; sx: number; sy: number; moved: boolean; edit?: string; orig: Map<string, StudioObject> } | null>(null);
   function onObjectDown(e: React.PointerEvent, o: StudioObject, kind: "move" | "resize" | "rotate" = "move", handle?: string) {
     if (tool === "eraser") {
       if (o.type === "ink") deleteObjects([o.id]);
       return;
     }
     if (tool !== "select" || e.button !== 0) return;
-    if (o.type === "text" && kind === "move" && !e.altKey) {
-      // Let the browser place/select text; clicking a sentence is not an object drag.
-      e.stopPropagation();
-      if (getState().selection.length) select([]);
+    // A click selects (handles and format bar); a drag moves; clicking (or tapping) a
+    // selected text box again, or double-clicking it, edits.
+    e.stopPropagation();
+    const st = getState();
+    press.current = null;
+    if (kind === "move" && !e.shiftKey && e.pointerType !== "touch" && o.type === "text" && o.appearance?.baseline !== undefined && !st.selection.includes(o.id)) {
+      // Text from the PDF reads like a document: dragging across it selects words (to copy,
+      // highlight or edit); a click selects its box. Once selected, it drags like any box.
+      press.current = { id: o.id, x: e.clientX, y: e.clientY };
       return;
     }
-    e.stopPropagation();
     e.preventDefault();
-    const st = getState();
+    const again = kind === "move" && !e.shiftKey && o.type === "text" && !locked && st.selection.length === 1 && st.selection[0] === o.id;
     let ids = st.selection;
     if (kind === "move") {
       const groupIds = o.group ? st.objects.filter((x) => x.group === o.group).map((x) => x.id) : [o.id];
@@ -445,11 +549,17 @@ const PageView = memo(function PageView({
     (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
     const p = toPt(e);
     beginTransaction();
-    drag.current = { kind, handle, x0: p.x, y0: p.y, orig: new Map(getState().objects.filter((x) => ids.includes(x.id) || x.id === o.id).map((x) => [x.id, x])) };
+    drag.current = { kind, handle, x0: p.x, y0: p.y, sx: e.clientX, sy: e.clientY, moved: false, edit: again ? o.id : undefined, orig: new Map(getState().objects.filter((x) => ids.includes(x.id) || x.id === o.id).map((x) => [x.id, x])) };
   }
   function onObjectMove(e: React.PointerEvent) {
     const d = drag.current;
     if (!d) return;
+    // Nothing moves until the pointer has really moved: a click (or a slightly shaky
+    // double-click) must never nudge text out of place.
+    if (!d.moved) {
+      if (Math.hypot(e.clientX - d.sx, e.clientY - d.sy) < 4) return;
+      d.moved = true;
+    }
     const p = toPt(e);
     let dx = p.x - d.x0, dy = p.y - d.y0;
     if (d.kind === "move") {
@@ -483,11 +593,20 @@ const PageView = memo(function PageView({
       updateObjects([id], () => ({ rotation: ((snapped % 360) + 360) % 360 }), false);
     }
   }
-  function onObjectUp() {
-    if (!drag.current) return;
+  function onObjectUp(e: React.PointerEvent<HTMLElement>) {
+    const pressed = press.current;
+    press.current = null;
+    if (pressed && pressed.id === e.currentTarget.dataset.objectId && Math.hypot(e.clientX - pressed.x, e.clientY - pressed.y) < 4) {
+      const o = getState().objects.find((x) => x.id === pressed.id);
+      if (o) select(o.group ? getState().objects.filter((x) => x.group === o.group).map((x) => x.id) : [o.id]);
+      return;
+    }
+    const d = drag.current;
+    if (!d) return;
     drag.current = null;
     setGuides({});
     endTransaction();
+    if (d.edit && !d.moved && e.type === "pointerup") setEditing(d.edit, caretFromPoint(e.currentTarget, e.clientX, e.clientY));
   }
 
   const creating = tool !== "select" && tool !== "hand" && tool !== "eraser";
@@ -506,20 +625,43 @@ const PageView = memo(function PageView({
       style={{ width: w * zoom, height: h * zoom }}
       role="group"
       aria-label={`Page ${index + 1}`}
+      onPointerDown={(e) => {
+        // Clicking the page outside any box clears the selection and finishes editing.
+        // (Toolbars and pop-ups shown over the page don't count, nor do portals outside it.)
+        if (tool !== "select" || e.button !== 0 || !(e.target instanceof Element) || !e.currentTarget.contains(e.target)) return;
+        if (e.target.closest("[data-object-id], button, input, select, textarea, [role=toolbar], [role=dialog], [role=listbox], [role=menu]")) return;
+        if (getState().selection.length) select([]);
+        if (editing) setEditing(null);
+      }}
       onDoubleClick={(e) => {
-        if (!locked && tool === "select" && e.target instanceof Element && e.target.closest(".textLayer")) onEditSource();
+        // Double-click the PDF's own text: the page becomes editable and that line opens.
+        if (!locked && tool === "select" && e.target instanceof Element && e.target.closest(".textLayer")) onEditSource({ x: e.clientX, y: e.clientY });
+      }}
+      onPointerUp={(e) => {
+        // Touch browsers don't all report a double-tap as a double-click.
+        if (e.pointerType !== "touch" || locked || tool !== "select" || !(e.target instanceof Element) || !e.target.closest(".textLayer")) return;
+        const prev = lastTap.current;
+        lastTap.current = { t: e.timeStamp, x: e.clientX, y: e.clientY };
+        if (prev && e.timeStamp - prev.t < 400 && Math.hypot(e.clientX - prev.x, e.clientY - prev.y) < 24) {
+          lastTap.current = null;
+          onEditSource({ x: e.clientX, y: e.clientY });
+        }
       }}
     >
-      <button
-        type="button"
-        className={styles.pageEdit}
-        aria-label={page.docId ? `Edit PDF page ${index + 1}` : `Page ${index + 1} is editable`}
-        title={page.docId ? "Make this page editable" : "This page is editable"}
-        aria-pressed={!page.docId}
-        disabled={locked || !page.docId}
-        onPointerDown={(e) => e.stopPropagation()}
-        onClick={(e) => { e.stopPropagation(); onEditSource(true); }}
-      ><Pencil size={14} aria-hidden="true" /></button>
+      {/* Out of the way of a formatting bar shown at the top of the page. */}
+      {!formatTarget && !objectBar && (
+        <button
+          type="button"
+          className={styles.pageEdit}
+          aria-label={page.docId ? `Edit PDF page ${index + 1}` : `Page ${index + 1} is editable`}
+          title={page.docId ? "Make this page editable" : "This page is editable"}
+          aria-pressed={!page.docId}
+          disabled={locked || !page.docId}
+          onPointerDown={(e) => e.stopPropagation()}
+          onClick={(e) => { e.stopPropagation(); onEditSource(); }}
+        ><Pencil size={14} aria-hidden="true" /></button>
+      )}
+      {converting && <p className={styles.converting} role="status"><span className={styles.convertingDot} aria-hidden="true" /> Making this page editable…</p>}
       {page.backgroundAssetId && <PageBackground page={page} zoom={zoom} visible={visible} />}
       {page.docId !== null && <canvas ref={canvasRef} className={styles.pageCanvas} aria-hidden="true" />}
       {page.docId !== null && <div ref={textRef} className={`textLayer ${styles.textLayer}`} />}
@@ -539,11 +681,16 @@ const PageView = memo(function PageView({
             selected={selection.includes(o.id)}
             single={selection.length === 1}
             editing={editing === o.id}
+            caret={editing === o.id ? caret : null}
             interactive={!locked && (tool === "select" || (tool === "eraser" && o.type === "ink"))}
             onDown={onObjectDown}
             onMove={onObjectMove}
             onUp={onObjectUp}
-            onEdit={() => !locked && o.type === "text" && setEditing(o.id)}
+            onEdit={(e) => {
+              if (locked || o.type !== "text") return;
+              // The cursor goes where the text was double-clicked.
+              setEditing(o.id, e ? caretFromPoint(e.currentTarget, e.clientX, e.clientY) : null);
+            }}
             onEndEdit={() => setEditing(null)}
             onMenu={(e) => {
               e.preventDefault();
@@ -610,6 +757,7 @@ function ObjectView({
   selected,
   single,
   editing,
+  caret = null,
   interactive,
   onDown,
   onMove,
@@ -623,11 +771,12 @@ function ObjectView({
   selected: boolean;
   single: boolean;
   editing: boolean;
+  caret?: Caret;
   interactive: boolean;
   onDown?: (e: React.PointerEvent, o: StudioObject, kind?: "move" | "resize" | "rotate", handle?: string) => void;
   onMove?: (e: React.PointerEvent) => void;
-  onUp?: () => void;
-  onEdit?: () => void;
+  onUp?: (e: React.PointerEvent<HTMLElement>) => void;
+  onEdit?: (e?: React.MouseEvent<HTMLElement>) => void;
   onEndEdit?: () => void;
   onMenu?: (e: React.MouseEvent) => void;
 }) {
@@ -647,6 +796,8 @@ function ObjectView({
       data-object-id={o.id}
       data-selected={selected || undefined}
       data-interactive={interactive || undefined}
+      data-editing={editing || undefined}
+      data-pdf-line={(o.type === "text" && o.appearance?.baseline !== undefined) || undefined}
       style={style}
       role={interactive ? "button" : undefined}
       tabIndex={interactive ? -1 : undefined}
@@ -655,10 +806,10 @@ function ObjectView({
       onPointerDown={(e) => onDown?.(e, o)}
       onPointerMove={onMove}
       onPointerUp={onUp}
-      onDoubleClick={onEdit}
+      onDoubleClick={(e) => onEdit?.(e)}
       onContextMenu={onMenu}
     >
-      <ObjectBody o={o} zoom={zoom} editing={editing} onEndEdit={onEndEdit} />
+      <ObjectBody o={o} zoom={zoom} editing={editing} caret={caret} onEndEdit={onEndEdit} />
       {selected && single && interactive && !editing && (
         <>
           {HANDLES.map((hd) => (
@@ -703,9 +854,16 @@ export function describe(o: StudioObject): string {
 /** Strokes may spill past a flat or narrow box; a pixel of size keeps the SVG drawn. */
 const LOOSE: React.CSSProperties = { overflow: "visible", minWidth: 1, minHeight: 1 };
 
-function ObjectBody({ o, zoom, editing, onEndEdit }: { o: StudioObject; zoom: number; editing: boolean; onEndEdit?: () => void }) {
+function ObjectBody({ o, zoom, editing, caret = null, onEndEdit }: { o: StudioObject; zoom: number; editing: boolean; caret?: Caret; onEndEdit?: () => void }) {
+  // Measurements of web fonts are redone once the fonts have loaded.
+  useFontsVersion();
   switch (o.type) {
     case "text": {
+      const fromPdf = o.appearance?.baseline !== undefined;
+      // Text from an uploaded PDF sits on its original baselines: a single line grows instead
+      // of wrapping, a paragraph re-wraps at its original width.
+      const para = !!o.appearance?.lines;
+      const shift = fromPdf ? baselineShift(o, o.appearance!.baseline!, zoom) : 0;
       const css: React.CSSProperties = {
         fontFamily: FONTS[o.font].css,
         fontSize: o.size * zoom,
@@ -717,18 +875,27 @@ function ObjectBody({ o, zoom, editing, onEndEdit }: { o: StudioObject; zoom: nu
         lineHeight: o.lineHeight,
         letterSpacing: (o.letterSpacing ?? 0) * zoom,
         background: o.background ?? undefined,
-        padding: 2 * zoom,
+        ...(fromPdf
+          ? {
+              ...(para ? { textIndent: paragraphIndent(o) * zoom } : { whiteSpace: "pre", overflow: "visible" }),
+              paddingLeft: 2 * zoom, paddingRight: 2 * zoom, paddingBottom: 0, paddingTop: Math.max(0, shift), marginTop: Math.min(0, shift),
+            }
+          : { padding: 2 * zoom }),
       };
-      if (editing) return <TextEditor o={o} css={css} onDone={onEndEdit!} />;
+      if (editing) return <TextEditor o={o} css={css} caret={caret} onDone={onEndEdit!} />;
       const appearance = originalTextAppearance(o);
       const url = appearance && assets.get(appearance)?.url;
       if (url) return <>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={url} alt="" draggable={false} className={styles.img} />
+        {/* The words, invisible over the original glyphs, so they can be selected and copied. */}
         <svg className={styles.sourceText} viewBox={`0 0 ${o.w} ${o.h}`} preserveAspectRatio="none">
-          <text x={2} y={o.appearance?.baseline ?? 2 + o.size * 0.8} textLength={o.appearance?.width ?? Math.max(1, o.w - 8)} lengthAdjust="spacingAndGlyphs" style={{ fontFamily: FONTS[o.font].css, fontSize: o.size, fontWeight: o.bold ? 700 : 400, fontStyle: o.italic ? "italic" : "normal" }}>{o.text}</text>
+          {(o.appearance?.lines ?? [{ text: o.text, x: 2, baseline: o.appearance?.baseline ?? 2 + o.size * 0.8, width: o.appearance?.width ?? Math.max(1, o.w - 8), start: 0 }]).map((l) => (
+            <text key={l.start} data-start={l.start} x={l.x} y={l.baseline} textLength={l.width} lengthAdjust="spacingAndGlyphs" style={{ fontFamily: FONTS[o.font].css, fontSize: o.size, fontWeight: o.bold ? 700 : 400, fontStyle: o.italic ? "italic" : "normal" }}>{l.text}</text>
+          ))}
         </svg>
       </>;
+      if (para) return <PdfParagraph o={o} css={css} zoom={zoom} />;
       return (
         <div className={styles.text} style={css}>
           {o.text}
@@ -805,18 +972,72 @@ function ObjectBody({ o, zoom, editing, onEndEdit }: { o: StudioObject; zoom: nu
   }
 }
 
-function TextEditor({ o, css, onDone }: { o: TextObject; css: React.CSSProperties; onDone: () => void }) {
+/** An edited paragraph from a PDF, broken into lines exactly where the export breaks them. */
+function PdfParagraph({ o, css, zoom }: { o: TextObject; css: React.CSSProperties; zoom: number }) {
+  const lines = paragraphLines(o);
+  const indent = paragraphIndent(o);
+  // A new font or size can need more lines: the box grows so none are left outside it.
+  const need = fitParagraph(o, lines.length).h;
+  useEffect(() => {
+    if (need > o.h + 0.5) updateObjects([o.id], () => ({ h: need }), false);
+  }, [need, o.h, o.id]);
+  return (
+    <div className={styles.text} style={{ ...css, whiteSpace: "pre", overflow: "visible", textIndent: undefined, textAlign: o.align === "justify" ? "left" : o.align }}>
+      {lines.map((l, i) => {
+        const first = i === 0 && (o.align === "left" || o.align === "justify") ? indent : 0;
+        const gap = o.align === "justify" ? justifyGap(l, textWidth(o, l.text), o.w - 4 - first) : 0;
+        return <div key={l.start} data-start={l.start} style={{ paddingLeft: first * zoom || undefined, wordSpacing: gap ? gap * zoom : undefined }}>{l.text || "\u200b"}</div>;
+      })}
+    </div>
+  );
+}
+
+/** Height of a PDF paragraph with `count` lines: from its first baseline down to the last line. */
+function fitParagraph(o: TextObject, count = paragraphLines(o).length): Pick<TextObject, "h"> {
+  return { h: o.appearance!.baseline! + (count - 1) * o.size * o.lineHeight + lineBottom(o) };
+}
+
+/**
+ * Width and position for a line from an uploaded PDF after its text changes: it grows or
+ * shrinks to fit, keeping its starting edge (left, centre or right) where it was, at any angle.
+ */
+function fitLine(o: TextObject, text: string): Pick<TextObject, "x" | "y" | "w"> {
+  const w = Math.max(8, Math.max(...text.split("\n").map((line) => textWidth(o, line))) + 6);
+  const r = (o.rotation * Math.PI) / 180;
+  const anchor = o.align === "right" ? 1 : o.align === "center" ? 0.5 : 0;
+  // The anchor point on the line's middle, in page coordinates, stays put.
+  const cx = o.x + o.w / 2, cy = o.y + o.h / 2;
+  const ax = cx + Math.cos(r) * (anchor - 0.5) * o.w, ay = cy + Math.sin(r) * (anchor - 0.5) * o.w;
+  const nx = ax - Math.cos(r) * (anchor - 0.5) * w, ny = ay - Math.sin(r) * (anchor - 0.5) * w;
+  return { x: nx - w / 2, y: ny - o.h / 2, w };
+}
+
+function TextEditor({ o, css, caret = null, onDone }: { o: TextObject; css: React.CSSProperties; caret?: Caret; onDone: () => void }) {
   const [value, setValue] = useState(o.text === "Type here" ? "" : o.text);
   // Every keystroke is saved to the page at once, so nothing is lost however editing ends
   // (clicking elsewhere, switching tools, closing the tab). Finishing makes it one undo step.
   const [start] = useState(o.text);
+  const [startBox] = useState({ x: o.x, y: o.y, w: o.w, h: o.h });
+  const fromPdf = o.appearance?.baseline !== undefined;
+  // Lines from a PDF grow sideways as you type; paragraphs re-wrap and grow downwards.
+  const fit = (cur: TextObject, text: string) => (cur.appearance?.lines ? fitParagraph(cur, paragraphLines(cur, text).length) : fitLine(cur, text));
   const ref = useRef<HTMLTextAreaElement>(null);
-  useEffect(() => {
+  const openedAt = useRef(0);
+  // Before the browser handles more input: keys pressed right after the double-click that
+  // opened the editor must land in it, at the cursor.
+  useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
+    openedAt.current = performance.now();
     el.focus();
-    // Caret at the end: selecting everything meant the first key replaced the whole box.
-    el.setSelectionRange(el.value.length, el.value.length);
+    // The cursor goes where the text was double-clicked; otherwise at the end. (Selecting
+    // everything meant the first key replaced the whole box.)
+    // Words selected on the page stay selected, so typing replaces them.
+    const clamp = (n: number) => Math.max(0, Math.min(n, el.value.length));
+    const [a, b] = caret === null ? [el.value.length, el.value.length] : Array.isArray(caret) ? caret.map(clamp) : [clamp(caret), clamp(caret)];
+    el.setSelectionRange(a, b);
+    // Only on opening.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const finished = useRef(false);
   const save = () => {
@@ -830,9 +1051,10 @@ function TextEditor({ o, css, onDone }: { o: TextObject; css: React.CSSPropertie
     }
     const text = value.replace(/\s+$/, "");
     if (text !== start) {
-      updateObjects([o.id], () => ({ text: start }), false);
-      updateObjects([o.id], () => ({ text }));
-    } else if (o.text !== start) updateObjects([o.id], () => ({ text: start }), false);
+      // One undo step from the line as it was to the line as it is now.
+      updateObjects([o.id], () => ({ text: start, ...(fromPdf ? startBox : {}) }), false);
+      updateObjects([o.id], (cur) => ({ text, ...(fromPdf ? fit(cur as TextObject, text) : {}) }));
+    } else if (o.text !== start) updateObjects([o.id], () => ({ text: start, ...(fromPdf ? startBox : {}) }), false);
   };
   const finish = () => {
     save();
@@ -855,8 +1077,14 @@ function TextEditor({ o, css, onDone }: { o: TextObject; css: React.CSSPropertie
       css={css}
       value={value}
       aria-label="Edit text"
+      // In a line from an uploaded PDF, only new words are spell-checked, not the document's own.
+      trusted={fromPdf ? start : undefined}
       onChange={(v) => {
         setValue(v);
+        if (fromPdf) {
+          if (v.trim()) updateObjects([o.id], (cur) => ({ text: v, ...fit(cur as TextObject, v) }), false);
+          return;
+        }
         if (v.trim()) updateObjects([o.id], () => ({ text: v }), false);
         // Grow the box to fit after the field has resized.
         requestAnimationFrame(() => {
@@ -866,6 +1094,11 @@ function TextEditor({ o, css, onDone }: { o: TextObject; css: React.CSSPropertie
         });
       }}
       onPointerDown={(e) => e.stopPropagation()}
+      onMouseDown={(e) => {
+        // The second click of the double-click that opened this editor lands in it: keep the
+        // cursor where the first click put it instead of selecting (and so replacing) a word.
+        if (e.detail >= 2 && e.timeStamp - openedAt.current < 600) e.preventDefault();
+      }}
       onBlur={finish}
       onKeyDown={(e) => {
         e.stopPropagation();

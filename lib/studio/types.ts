@@ -3,7 +3,9 @@
 
 export type FontFamily =
   | "Helvetica" | "Times" | "Courier" | "Inter" | "Montserrat" | "Lora" | "Merriweather" | "Playfair" | "Caveat"
-  | "Roboto" | "OpenSans" | "Poppins" | "Raleway" | "Garamond" | "Oswald" | "DancingScript" | "Pacifico" | "Hind" | "NotoDevanagari" | "SourceCodePro";
+  | "Roboto" | "OpenSans" | "Poppins" | "Raleway" | "Garamond" | "Oswald" | "DancingScript" | "Pacifico" | "Hind" | "NotoDevanagari" | "SourceCodePro"
+  // Same character widths as common document fonts, so edited PDF text keeps its length.
+  | "Arimo" | "Tinos" | "Cousine" | "Carlito" | "Caladea" | "Gelasio";
 
 interface Base {
   id: string;
@@ -28,14 +30,22 @@ export interface TextObject extends Base {
   italic: boolean;
   underline: boolean;
   color: string;
-  align: "left" | "center" | "right";
+  align: "left" | "center" | "right" | "justify";
   lineHeight: number;
   background: string | null;
   link?: string;
   /** Extra space between characters, in points. */
   letterSpacing?: number;
   /** Original glyph artwork, used until this line's text or formatting changes. */
-  appearance?: { assetId: string; key: string; baseline?: number; width?: number };
+  appearance?: {
+    assetId: string;
+    key: string;
+    /** First baseline, in points below the box's top edge. */
+    baseline?: number;
+    width?: number;
+    /** For a paragraph from an uploaded PDF: where each original line was (x and baseline relative to the box). */
+    lines?: { text: string; x: number; baseline: number; width: number; start: number }[];
+  };
 }
 
 export interface ImageObject extends Base {

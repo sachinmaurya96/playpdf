@@ -10,7 +10,7 @@ describe("reconstructed PDF text geometry", () => {
     const content = await page.getTextContent();
     const item = content.items.find((item) => "str" in item && !!item.str.trim())!;
     if (!("str" in item)) throw new Error("fixture has no text");
-    const text = reconstructText(item, { ...content.styles[item.fontName], ascent: NaN, descent: NaN }, page.getViewport({ scale: 1 }), "p", "Times", "#000000");
+    const text = reconstructText(item, { ...content.styles[item.fontName], ascent: NaN, descent: NaN }, page.getViewport({ scale: 1 }), "p", "Times", "#000000", "Times");
     for (const coordinate of [text.x, text.y, text.w, text.h]) expect(Number.isFinite(coordinate)).toBe(true);
     expect(text.y).toBeGreaterThan(0);
     expect(text.y + text.h).toBeLessThan(400);
@@ -24,7 +24,7 @@ describe("reconstructed PDF text geometry", () => {
     const content = await page.getTextContent();
     const item = content.items.find((item) => "str" in item && !!item.str.trim())!;
     if (!("str" in item)) throw new Error("fixture has no text");
-    const text = reconstructText(item, content.styles[item.fontName], viewport, "p", "Helvetica", "#000000");
+    const text = reconstructText(item, content.styles[item.fontName], viewport, "p", "Helvetica", "#000000", "Helvetica");
     const out = await exportStudio([], { sources: {}, assets: {}, pages: [{ docId: null, srcIndex: 0, rotation: 0, width: viewport.width, height: viewport.height }], objects: [{ ...text, pageIndex: 0 }] });
     const before = (await textPositions(source, 1)).items[0];
     const after = (await textPositions(out, 1)).items[0];

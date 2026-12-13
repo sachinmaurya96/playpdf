@@ -528,7 +528,7 @@ function TextProps({ o, set }: { o: TextObject; set: (p: Partial<StudioObject>) 
         <Row label="Line spacing" id="p-lh"><NumberInput id="p-lh" value={o.lineHeight} step={0.05} min={0.8} onChange={(lineHeight) => set({ lineHeight } as Partial<StudioObject>)} /></Row>
         <Row label="Align" id="p-align">
           <select id="p-align" className="select" value={o.align} onChange={(e) => set({ align: e.target.value } as Partial<StudioObject>)}>
-            <option value="left">Left</option><option value="center">Centre</option><option value="right">Right</option>
+            <option value="left">Left</option><option value="center">Centre</option><option value="right">Right</option><option value="justify">Justify</option>
           </select>
         </Row>
       </div>

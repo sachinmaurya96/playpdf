@@ -68,8 +68,20 @@ test("Enter saves a text box, Shift+Enter adds a line, and re-editing doesn't wi
   await page.keyboard.press("Enter");
   await expect(page.getByRole("textbox", { name: "Edit text" })).toHaveCount(0);
   await expect(p1.locator('[data-type="text"]')).toHaveText("First line\nSecond line");
-  // Double-click to edit again: typing adds to the text instead of replacing it.
-  await p1.getByText("Second line").dblclick();
+  // Double-click the end of the second line to edit again: the cursor goes there, and typing
+  // adds to the text instead of replacing it (or a word of it).
+  const end = await p1.locator('[data-type="text"]').evaluate((el) => {
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    let node: Node | null;
+    while ((node = walker.nextNode()) && !node.textContent!.includes("Second line"));
+    const i = node!.textContent!.indexOf("Second line") + "Second line".length;
+    const r = document.createRange();
+    r.setStart(node!, i - 1);
+    r.setEnd(node!, i);
+    const b = r.getBoundingClientRect();
+    return { x: b.right - 1, y: b.top + b.height / 2 };
+  });
+  await page.mouse.dblclick(end.x, end.y);
   await page.keyboard.type(" and more");
   await page.keyboard.press("Enter");
   await expect(p1.locator('[data-type="text"]')).toHaveText("First line\nSecond line and more");

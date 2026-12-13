@@ -6,8 +6,9 @@
 // narrow pages).
 import { useLayoutEffect, useState, type RefObject } from "react";
 
-const GAP = 8;
 const EDGE = 4;
+// On touch screens the resize handles sit outside the box (see .handle): leave them room.
+const gap = () => (typeof window !== "undefined" && window.matchMedia?.("(pointer: coarse)").matches ? 26 : 8);
 
 export function useBarPlace(
   ref: RefObject<HTMLElement | null>,
@@ -27,8 +28,9 @@ export function useBarPlace(
     ro.observe(el);
     return () => ro.disconnect();
   }, [ref]);
-  let top = sel.top - size.h - GAP;
-  if (top < EDGE) top = sel.bottom + GAP + size.h <= page.h - EDGE ? sel.bottom + GAP : EDGE;
+  const g = gap();
+  let top = sel.top - size.h - g;
+  if (top < EDGE) top = sel.bottom + g + size.h <= page.h - EDGE ? sel.bottom + g : EDGE;
   const left = Math.max(EDGE, Math.min(sel.left, page.w - size.w - EDGE));
   return { left, top, width: "max-content", maxWidth: Math.max(160, page.w - EDGE * 2) };
 }

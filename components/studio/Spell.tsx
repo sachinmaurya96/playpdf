@@ -18,7 +18,10 @@ interface Props {
   onKeyDown?: (e: React.KeyboardEvent<HTMLTextAreaElement>) => void;
   onBlur?: (e: React.FocusEvent<HTMLTextAreaElement>) => void;
   onPointerDown?: (e: React.PointerEvent) => void;
+  onMouseDown?: (e: React.MouseEvent<HTMLTextAreaElement>) => void;
   className?: string;
+  /** Text whose words are never flagged (e.g. a PDF line's own wording, before it was edited). */
+  trusted?: string;
 }
 
 interface Popover {
@@ -31,7 +34,7 @@ interface Popover {
 }
 
 export const SpellField = forwardRef<HTMLTextAreaElement, Props>(function SpellField(
-  { value, onChange, css, placeholder, onKeyDown, onBlur, onPointerDown, className, ...rest },
+  { value, onChange, css, placeholder, onKeyDown, onBlur, onPointerDown, className, trusted, ...rest },
   outer,
 ) {
   const ref = useRef<HTMLTextAreaElement>(null);
@@ -48,7 +51,8 @@ export const SpellField = forwardRef<HTMLTextAreaElement, Props>(function SpellF
   useEffect(() => {
     let live = true;
     const t = window.setTimeout(async () => {
-      const words = wordsIn(value).map((x) => x.word);
+      const known = new Set(trusted ? wordsIn(trusted).map((x) => x.word) : []);
+      const words = wordsIn(value).map((x) => x.word).filter((w) => !known.has(w));
       const bad = words.length ? await misspelled(words) : new Set<string>();
       if (live) setWrong(bad);
     }, 250);
@@ -56,7 +60,7 @@ export const SpellField = forwardRef<HTMLTextAreaElement, Props>(function SpellF
       live = false;
       window.clearTimeout(t);
     };
-  }, [value, version]);
+  }, [value, version, trusted]);
 
   // Keep the textarea tall enough for its text, so the mirror lines up.
   useEffect(() => {
