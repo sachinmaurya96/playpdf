@@ -977,8 +977,9 @@ export function Studio() {
       <input ref={videoRef} type="file" accept="video/mp4,video/webm,video/quicktime,video/*" className="visually-hidden" tabIndex={-1} aria-hidden="true" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) void insertVideo(f, current).then(() => setStatus("Video added. It's embedded as an attachment; the page shows its poster frame."), fail); }} />
       <input ref={imagePagesRef} type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple className="visually-hidden" tabIndex={-1} aria-hidden="true" onChange={(e) => { const f = Array.from(e.target.files ?? []); e.target.value = ""; if (f.length) void imagesAsPages(f); }} />
 
-      {editingPdfPage && <EditPdfText pageId={editingPdfPage} autoStart={editingPdfDirect} onClose={() => { setEditingPdfPage(null); setEditingPdfDirect(false); }} onDone={(count) => {
-        setEditingPdfPage(null); setEditingPdfDirect(false); setTool("select"); setStatus(`${count} text boxes are editable. Double-click text to change it.`);
+      {editingPdfPage && <EditPdfText pageId={editingPdfPage} autoStart={editingPdfDirect} onClose={() => { setEditingPdfPage(null); setEditingPdfDirect(false); }} onDone={(count, flattened) => {
+        setEditingPdfPage(null); setEditingPdfDirect(false); setTool("select");
+        setStatus(`${count} text boxes are editable. Double-click text to change it.${flattened ? " Comments, highlights and form fields on those pages are now part of the page (Undo brings them back)." : ""}`);
       }} />}
       {creating && <NewDocDialog onClose={() => setCreating(false)} onCreated={(t) => { setCreating(false); setTab("insert"); freshStart(t); }} />}
       {exportPreset && <ExportDialog preset={exportPreset} onClose={() => setExportPreset(null)} />}

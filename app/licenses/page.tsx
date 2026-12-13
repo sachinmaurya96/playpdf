@@ -39,6 +39,9 @@ const ROWS: [string, string, string, string][] = [
       ["Carlito", "carlito", "Calibri"], ["Caladea", "caladea", "Cambria"], ["Gelasio", "gelasio", "Georgia"],
     ] as const
   ).map(([name, slug, like]): [string, string, string, string] => [name, `Studio typeface with the same letter widths as ${like}, used when editing PDF text`, "SIL Open Font License 1.1", `fontsource_${slug}.txt`]),
+  ...(
+    [["Noto Sans Math", "noto-sans-math"], ["Noto Sans Symbols 2", "noto-sans-symbols-2"], ["Noto Sans Symbols", "noto-sans-symbols"]] as const
+  ).map(([name, slug]): [string, string, string, string] => [name, "Arrows, check marks, shapes and maths signs in Studio text, embedded in PDFs you export", "SIL Open Font License 1.1", `fontsource_${slug}.txt`]),
 ];
 
 export default function LicensesPage() {

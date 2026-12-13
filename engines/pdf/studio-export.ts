@@ -2,14 +2,15 @@
 // (or blank, or pre-rasterised for redaction) plus objects drawn in each
 // page's visual space. Shared by Studio's export and covered by unit tests.
 import {
-  BlendMode, PDFArray, PDFDict, PDFHexString, PDFName, PDFString, StandardFonts, degrees, rgb, type PDFDocument, type PDFFont, type PDFPage,
+  BlendMode, PDFArray, PDFDict, PDFHexString, PDFName, PDFString, StandardFonts, degrees, rgb, type PDFDocument, type PDFFont, type PDFImage, type PDFPage,
 } from "pdf-lib";
 // fontkit's Indic shaper (Hindi conjuncts and vowel signs) was compiled with Babel's
 // generator helper and expects this global.
 import "regenerator-runtime/runtime";
 import fontkit from "@pdf-lib/fontkit";
 import { ToolError } from "@/lib/errors";
-import { UnsupportedText, fontRuns, type FontRun } from "@/lib/studio/fonts";
+import { UnsupportedText, encodable, fontRuns, type FontRun } from "@/lib/studio/fonts";
+import { SYMBOL_FONTS } from "@/lib/studio/symbol-fonts.generated";
 import { justifyGap, wrapLines, type WrappedLine } from "@/lib/studio/wrap";
 import type { FontFamily, StudioObject, TextObject } from "@/lib/studio/types";
 import { originalTextAppearance } from "@/lib/studio/text-appearance";
@@ -43,8 +44,10 @@ export interface ExportOptions {
   /**
    * Objects with `pageIndex` into `pages`. `wrap` holds the line breaks of an edited PDF
    * paragraph as the page view laid it out, so the file breaks lines in the same places.
+   * `picture` is the input index of a PNG of a text box's text, for text with characters
+   * no Studio font has (emoji, scripts without a font yet): drawn with invisible words over it.
    */
-  objects: (StudioObject & { pageIndex: number; wrap?: WrappedLine[] })[];
+  objects: (StudioObject & { pageIndex: number; wrap?: WrappedLine[]; picture?: number })[];
 }
 
 function hex(c: string) {
@@ -95,25 +98,47 @@ async function drawText(doc: PDFDocument, page: PDFPage, frame: VisualFrame, o: 
     }
   };
   const keyOf = (r: FontRun) => r.file ?? (FONT_MAP[r.standard!] ?? FONT_MAP.Helvetica!)[(o.bold ? 1 : 0) + (o.italic ? 2 : 0)];
-  // Embed every font the text needs (each script can come from a different file).
-  for (const r of split(o.text.replace(/[\r\n\t]/g, " "))) {
-    const key = keyOf(r);
+  const embed = async (file: string | null, key: string) => {
     let font = fonts.get(key);
     if (!font) {
-      if (r.file) {
-        if (files[r.file] === undefined) throw new ToolError("ENGINE_INIT", `The font file ${r.file} wasn't provided.`);
+      if (file) {
+        if (files[file] === undefined) throw new ToolError("ENGINE_INIT", `The font file ${file} wasn't provided.`);
         doc.registerFontkit(fontkit);
-        font = await doc.embedFont(inputs[files[r.file]], { subset: true });
+        font = await doc.embedFont(inputs[files[file]], { subset: true });
       } else font = await doc.embedFont(key as StandardFonts);
       fonts.set(key, font);
     }
-    if (r.file) {
-      const set = new Set(font.getCharacterSet());
-      const missing = [...r.text].find((ch) => !/\s/.test(ch) && !set.has(ch.codePointAt(0)!));
-      if (missing) throw new ToolError("UNSUPPORTED", `A text box uses “${missing}”, which the chosen font can't draw. Try another font.`);
+    return font;
+  };
+  // Embed every font the text needs (each script can come from a different file). A sign the
+  // chosen font's file lacks comes from a symbol font that has it; invisible text skips it.
+  const alt = new Map<string, PDFFont | null>();
+  for (const r of split(o.text.replace(/[\r\n\t]/g, " "))) {
+    const font = await embed(r.file, keyOf(r));
+    if (!r.file) continue;
+    const set = new Set(font.getCharacterSet());
+    for (const ch of r.text) {
+      const cp = ch.codePointAt(0)!;
+      if (/\s/.test(ch) || set.has(cp) || alt.has(ch)) continue;
+      const sign = SYMBOL_FONTS.find((f) => files[f.file] !== undefined && f.ranges.some(([a, b]) => cp >= a && cp <= b));
+      if (sign) alt.set(ch, await embed(sign.file, sign.file));
+      else if (o.opacity === 0) alt.set(ch, null);
+      else throw new ToolError("UNSUPPORTED", `A text box uses “${ch}”, which the chosen font can't draw. Try another font.`);
     }
   }
-  const pieces = (t: string) => split(t).map((r) => ({ text: r.text, font: fonts.get(keyOf(r))! }));
+  const pieces = (t: string) => split(t).flatMap((r) => {
+    const font = fonts.get(keyOf(r))!;
+    if (!alt.size) return [{ text: r.text, font }];
+    const out: { text: string; font: PDFFont }[] = [];
+    for (const c of r.text) {
+      const f = alt.has(c) ? alt.get(c) ?? font : font;
+      const ch = alt.get(c) === null ? " " : c;
+      const last = out[out.length - 1];
+      if (last && last.font === f) last.text += ch;
+      else out.push({ text: ch, font: f });
+    }
+    return out;
+  });
   const width = (t: string, ls = 0) => pieces(t).reduce((w, r) => w + r.font.widthOfTextAtSize(r.text, o.size), 0) + Math.max(0, [...t].length - 1) * ls;
   const first = pieces(o.text.trim() || " ")[0]?.font ?? fonts.values().next().value!;
   const font = first;
@@ -146,7 +171,7 @@ async function drawText(doc: PDFDocument, page: PDFPage, frame: VisualFrame, o: 
   };
   if (original && o.appearance?.lines) {
     // An untouched paragraph: each original line's words where that line was.
-    for (const l of o.appearance.lines) draw(l.text, l.x, l.baseline);
+    for (const l of o.appearance.lines) draw(encodable(l.text), l.x, l.baseline);
     if (o.link) addLink(doc, page, frame, o);
     return;
   }
@@ -272,20 +297,28 @@ export async function exportStudio(inputs: Uint8Array[], opts: ExportOptions, on
     const p = new Placer(frame, o);
     switch (o.type) {
       case "text": {
+        // The PDF's own glyphs for untouched text, or a picture of text that has characters no
+        // font here can draw (made on the page view, in the browser's fonts).
         const appearance = originalTextAppearance(o);
+        let img: PDFImage | undefined;
         if (appearance) {
-          let img = images.get(appearance);
+          img = images.get(appearance);
           if (!img) {
             const bytes = inputs[opts.assets[appearance]];
             if (!bytes) throw new ToolError("VALIDATION_FAILED");
             img = await out.embedPng(bytes);
             images.set(appearance, img);
           }
+        } else if (o.picture !== undefined) {
+          if (!inputs[o.picture]) throw new ToolError("VALIDATION_FAILED");
+          img = await out.embedPng(inputs[o.picture]);
+        }
+        if (img) {
           const bl = p.pt(0, o.h);
           page.drawImage(img, { x: bl.x, y: bl.y, width: o.w, height: o.h, rotate: p.angle, opacity: o.opacity });
         }
         // Retain selectable/searchable words without drawing substitute glyphs.
-        await drawText(out, page, frame, appearance ? { ...o, opacity: 0 } : o, fonts, inputs, opts.fonts ?? {}, !!appearance);
+        await drawText(out, page, frame, img ? { ...o, text: encodable(o.text), opacity: 0 } : o, fonts, inputs, opts.fonts ?? {}, !!appearance);
         break;
       }
       case "image": {

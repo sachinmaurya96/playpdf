@@ -135,6 +135,33 @@ test("uploaded PDF text: double-clicking the original text opens it for editing 
   await expect(page.locator('[data-type="text"]').filter({ hasText: "ALPHA-P1" })).toBeVisible();
 });
 
+test("uploaded PDF text: a page with form fields stays editable, with the fields kept as part of the page", async ({ page }) => {
+  await open(page, "form.pdf");
+  const root = page.locator("[data-page-root]").first();
+  await root.locator(".textLayer span").filter({ hasText: "Membership form" }).first().dblclick();
+  const editor = page.getByRole("textbox", { name: "Edit text", exact: true });
+  await expect(editor).toBeVisible();
+  // Shown in the status bar (desktop) and a notice (every screen).
+  await expect(page.getByText(/form fields are now part of the page/).locator("visible=true").first()).toBeVisible();
+  await editor.fill("Club membership form");
+  await editor.press("Enter");
+  // The fields' boxes are drawn into the page's picture rather than lost.
+  const background = root.locator("canvas[data-page-background]");
+  await expect(background).toHaveAttribute("data-ready", "true");
+  const inked = await background.evaluate((canvas: HTMLCanvasElement) => {
+    const data = canvas.getContext("2d")!.getImageData(0, 0, canvas.width, canvas.height).data;
+    let count = 0;
+    for (let i = 0; i < data.length; i += 4) if (data[i] < 200 || data[i + 1] < 200 || data[i + 2] < 200) count++;
+    return count;
+  });
+  expect(inked, "form field boxes must remain visible").toBeGreaterThan(200);
+  const text = await pdfTexts(await exportPdf(page));
+  expect(text[0]).toContain("Club membership form");
+  await page.keyboard.press("ControlOrMeta+z");
+  await page.keyboard.press("ControlOrMeta+z");
+  await expect(root.locator(".textLayer")).toHaveCount(1);
+});
+
 test("uploaded PDF text: cropped and rotated pages retain displayed size and editable text", async ({ page }) => {
   await open(page, "mixed.pdf");
   await expect(await convert(page, true)).toBeHidden();

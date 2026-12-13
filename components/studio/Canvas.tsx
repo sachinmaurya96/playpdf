@@ -126,8 +126,11 @@ export function Canvas({ zoom, tool, toolStyle, layout, onToolDone, onCurrentPag
     setConverting(pageId);
     try {
       const { makeTextEditable } = await import("@/lib/studio/reconstruct");
-      await makeTextEditable([pageId], () => {});
-      onNotice(`This page is editable: ${matchMedia("(pointer: coarse)").matches ? "double-tap" : "double-click"} any text to change it.`);
+      const { flattened } = await makeTextEditable([pageId], () => {});
+      onNotice(
+        `This page is editable: ${matchMedia("(pointer: coarse)").matches ? "double-tap" : "double-click"} any text to change it.` +
+          (flattened ? " Its comments, highlights and form fields are now part of the page (Undo brings them back)." : ""),
+      );
       if (at) {
         // Wait for the new lines to be drawn, then open the one that was double-clicked.
         requestAnimationFrame(() => requestAnimationFrame(() => {

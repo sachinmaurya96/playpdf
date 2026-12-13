@@ -5,7 +5,7 @@
 import { useSyncExternalStore } from "react";
 import { FONTS } from "./fonts";
 import type { TextObject } from "./types";
-import { wrapLines, type WrappedLine } from "./wrap";
+import { justifyGap, wrapLines, type WrappedLine } from "./wrap";
 
 let ctx: CanvasRenderingContext2D | null = null;
 const canvas = () => (ctx ??= document.createElement("canvas").getContext("2d"));
@@ -39,6 +39,13 @@ export function baselineShift(o: TextObject, baseline: number, zoom: number): nu
   const lineBox = o.lineHeight * size;
   const cssBaseline = (lineBox - (ascent + descent) * size) / 2 + ascent * size;
   return baseline * zoom - cssBaseline;
+}
+
+/** Where a text box's first baseline sits below its top, in points, as the page view lays it out. */
+export function firstBaseline(o: TextObject): number {
+  if (o.appearance?.baseline !== undefined) return o.appearance.baseline;
+  const { ascent, descent } = metrics(o);
+  return 2 + ((o.lineHeight - ascent - descent) * o.size) / 2 + ascent * o.size;
 }
 
 /** Space below a baseline to the bottom of its line, in points (descenders fit inside). */
@@ -81,3 +88,54 @@ function subscribe(cb: () => void) {
   return () => document.fonts.removeEventListener("loadingdone", on);
 }
 export const useFontsVersion = () => useSyncExternalStore(subscribe, () => version, () => 0);
+
+/**
+ * A picture of a text box's text, laid out as on the page view and drawn in the browser's
+ * fonts, for text with characters no embeddable font has (emoji, scripts without a font yet).
+ * About 290 dpi, so it prints sharply.
+ */
+export async function textPicture(o: TextObject): Promise<Uint8Array> {
+  await loadFonts([o]);
+  const k = Math.max(1, Math.min(4, 4096 / Math.max(o.w, o.h, 1)));
+  const c = document.createElement("canvas");
+  c.width = Math.max(1, Math.ceil(o.w * k));
+  c.height = Math.max(1, Math.ceil(o.h * k));
+  const x = c.getContext("2d")!;
+  x.scale(k, k);
+  if (o.background) {
+    x.fillStyle = o.background;
+    x.fillRect(0, 0, o.w, o.h);
+  }
+  x.font = fontString(o, o.size);
+  x.fillStyle = o.color;
+  const ls = o.letterSpacing ?? 0;
+  if (ls) (x as CanvasRenderingContext2D & { letterSpacing?: string }).letterSpacing = `${ls}px`;
+  const fromPdf = o.appearance?.baseline !== undefined;
+  const para = !!o.appearance?.lines;
+  const room = Math.max(1, o.w - 4);
+  const lines = fromPdf && !para
+    ? o.text.split("\n").map((text) => ({ text, start: 0, end: true }))
+    : para ? paragraphLines(o) : wrapLines(o.text, (t) => textWidth(o, t), room);
+  const indent = para ? paragraphIndent(o) : 0;
+  const top = firstBaseline(o);
+  lines.forEach((l, i) => {
+    const tw = textWidth(o, l.text);
+    const first = i === 0 && (o.align === "left" || o.align === "justify") ? indent : 0;
+    const gap = o.align === "justify" ? justifyGap(l, tw, room - first) : 0;
+    const lx = o.align === "center" ? (o.w - tw) / 2 : o.align === "right" ? o.w - 2 - tw : 2 + first;
+    const y = top + i * o.size * o.lineHeight;
+    if (gap) {
+      let at = lx;
+      for (const part of l.text.split(/( +)/)) {
+        if (!part) continue;
+        if (!part.startsWith(" ")) x.fillText(part, at, y);
+        at += textWidth(o, part) + ls + (part.startsWith(" ") ? gap * part.length : 0);
+      }
+    } else x.fillText(l.text, lx, y);
+    if (o.underline && l.text) x.fillRect(lx, y + o.size * 0.12, gap ? room - first : tw, Math.max(0.5, o.size / 16));
+  });
+  const blob = await new Promise<Blob | null>((done) => c.toBlob(done, "image/png"));
+  c.width = c.height = 0;
+  if (!blob) throw new Error("The text couldn't be drawn.");
+  return new Uint8Array(await blob.arrayBuffer());
+}
