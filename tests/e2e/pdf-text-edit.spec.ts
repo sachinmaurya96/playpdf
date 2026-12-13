@@ -107,13 +107,31 @@ test("uploaded PDF text: pages with no text fail without modifying the uploaded 
   expect((await pdfInfo(await exportPdf(page))).numPages).toBe(1);
 });
 
-test("uploaded PDF text: double-clicking the original text opens the conversion action", async ({ page }) => {
+test("uploaded PDF text: double-clicking the original text opens it for editing with the cursor where it was clicked", async ({ page }) => {
   await open(page);
-  await page.locator(".textLayer span").filter({ hasText: "ALPHA-P1" }).first().dblclick();
-  const dialog = page.getByRole("dialog", { name: "Edit existing PDF text" });
-  await expect(dialog).toBeVisible();
-  await dialog.getByRole("button", { name: "Make text editable" }).click();
-  await expect(dialog).toBeHidden();
+  const span = page.locator(".textLayer span").filter({ hasText: "ALPHA-P1" }).first();
+  // Just inside the right edge of the fifth letter: "ALPHA|-P1".
+  const at = await span.evaluate((el) => {
+    const t = el.firstChild!;
+    const i = t.textContent!.indexOf("ALPHA-P1") + 4;
+    const r = document.createRange();
+    r.setStart(t, i);
+    r.setEnd(t, i + 1);
+    const b = r.getBoundingClientRect();
+    return { x: b.right - 1, y: b.top + b.height / 2 };
+  });
+  await page.mouse.dblclick(at.x, at.y);
+  const editor = page.getByRole("textbox", { name: "Edit text", exact: true });
+  await expect(editor).toBeVisible();
+  await expect(page.getByRole("dialog", { name: "Edit existing PDF text" })).toHaveCount(0);
+  const [value, caret] = await editor.evaluate((el: HTMLTextAreaElement) => [el.value, el.selectionStart] as const);
+  expect(Math.abs(caret - (value.indexOf("ALPHA-P1") + 5))).toBeLessThanOrEqual(1);
+  await expect(page.getByRole("toolbar", { name: "Text formatting", exact: true })).toBeVisible();
+  await editor.evaluate((el: HTMLTextAreaElement) => { const i = el.value.indexOf("ALPHA-P1") + 5; el.setSelectionRange(i, i); });
+  await page.keyboard.type("X");
+  await editor.press("Enter");
+  await expect(page.locator('[data-type="text"]').filter({ hasText: "ALPHAX-P1" })).toBeVisible();
+  await page.keyboard.press("ControlOrMeta+z");
   await expect(page.locator('[data-type="text"]').filter({ hasText: "ALPHA-P1" })).toBeVisible();
 });
 
@@ -174,15 +192,13 @@ test("page pencil enables only its own page with one click and supports undo", a
   await expect(target.getByRole("button", { name: "Edit PDF page 2", exact: true })).toBeEnabled();
 });
 
-test("editable sentences allow manual text selection without an automatic object box", async ({ page }, info) => {
+test("converted PDF text: dragging selects words, a click selects the box and a second click edits", async ({ page }, info) => {
   await open(page);
   const root = page.locator("[data-page-root]").first();
   await root.getByRole("button", { name: "Edit PDF page 1", exact: true }).click();
   const heading = root.locator('[data-type="text"]').filter({ hasText: "ALPHA-P1" });
   await expect(heading).toBeVisible();
-  await heading.click();
-  await expect(root.locator('[data-selected="true"]')).toHaveCount(0);
-  await expect(page.getByRole("toolbar", { name: "Text formatting", exact: true })).toHaveCount(0);
+  const before = await heading.boundingBox();
   const points = await heading.locator("svg text").evaluate((text: SVGTextElement) => {
     const matrix = text.getScreenCTM()!;
     const start = text.getStartPositionOfChar(0);
@@ -192,18 +208,34 @@ test("editable sentences allow manual text selection without an automatic object
     const b = new DOMPoint(end.x - 0.1, end.y - height / 3).matrixTransform(matrix);
     return { x1: a.x, y1: a.y, x2: b.x, y2: b.y };
   });
+  // Dragging across the words selects them, as in a document; the box stays put and unselected.
   await page.mouse.move(points.x1, points.y1);
   await page.mouse.down();
   await page.mouse.move(points.x2, points.y2, { steps: 12 });
   await page.mouse.up();
   await expect.poll(() => page.evaluate(() => window.getSelection()?.toString())).toBe("ALPHA");
-  await expect(root.locator('[data-selected="true"]')).toHaveCount(0);
-  await expect(page.getByRole("toolbar", { name: "Text formatting", exact: true })).toHaveCount(0);
-  await root.screenshot({ path: info.outputPath("manual-text-selection.png") });
-  await heading.dblclick();
-  await expect(page.getByRole("textbox", { name: "Edit text", exact: true })).toBeVisible();
-  await expect(root.locator('[data-selected="true"]')).toHaveCount(0);
-  await page.getByRole("textbox", { name: "Edit text", exact: true }).press("Escape");
+  await expect(root.locator("[data-selected]")).toHaveCount(0);
+  expect(await heading.boundingBox()).toEqual(before);
+  // A page screenshot: scrolling (as an element screenshot does) rightly dismisses the toolbar.
+  await page.screenshot({ path: info.outputPath("manual-text-selection.png") });
+  // "Edit text" opens the box with those words selected, so typing replaces them.
+  await page.getByRole("toolbar", { name: "Selected text", exact: true }).getByRole("button", { name: "Edit text" }).click();
+  const editor = page.getByRole("textbox", { name: "Edit text", exact: true });
+  await expect(editor).toBeVisible();
+  expect(await editor.evaluate((el: HTMLTextAreaElement) => el.value.slice(el.selectionStart, el.selectionEnd))).toBe("ALPHA");
+  await page.keyboard.type("OMEGA");
+  await editor.press("Enter");
+  const renamed = root.locator('[data-type="text"]').filter({ hasText: "OMEGA-P1" });
+  await expect(renamed).toBeVisible();
+  // A click selects the box (handles and formatting bar); clicking it again edits it.
+  await root.click({ position: { x: 20, y: 200 } });
+  await expect(root.locator("[data-selected]")).toHaveCount(0);
+  await renamed.click();
+  await expect(renamed).toHaveAttribute("data-selected", "true");
+  await expect(page.getByRole("toolbar", { name: "Text formatting", exact: true })).toBeVisible();
+  await renamed.click();
+  await expect(editor).toBeVisible();
+  await editor.press("Escape");
   await root.click({ position: { x: 20, y: 200 } });
   await expect(page.getByRole("textbox", { name: "Write on the page", exact: true })).toHaveCount(0);
 });
@@ -224,7 +256,8 @@ test("enabling PDF editing preserves original font artwork and page layout", asy
   const size = await root.boundingBox();
   await root.getByRole("button", { name: "Edit PDF page 1", exact: true }).click();
   await expect(root.locator("canvas[data-page-background]")).toHaveAttribute("data-ready", "true");
-  await expect(root.locator('[data-type="text"] img')).toHaveCount(8);
+  // One box per line: fragments of a line (Courier's spaced letters) are joined.
+  await expect(root.locator('[data-type="text"] img')).toHaveCount(3);
   expect((await root.boundingBox())!.width).toBe(size!.width);
   expect((await root.boundingBox())!.height).toBe(size!.height);
   const difference = await root.evaluate(async (el, original) => {

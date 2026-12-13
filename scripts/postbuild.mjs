@@ -2,29 +2,41 @@
 // 1. Remove stray worker source files Turbopack emits as unused assets.
 // 2. Inject a per-page Content-Security-Policy <meta> with hashes of that
 //    page's inline scripts (Next.js inlines its hydration payload).
-// 3. Write host header files for directives a <meta> CSP can't carry.
+// 3. Write host header files for directives a <meta> CSP can't carry
+//    (`_headers` here; vercel.json carries the same headers on Vercel).
+//
+// Asset folders differ by host: with a deployment adapter (Vercel) Next.js puts
+// content-addressed assets under _next/static/immutable/ instead of
+// _next/static/media/, and the adapter may copy the site to .vercel/output/static
+// during `next build`. Every copy that exists is processed.
 import { createHash } from "node:crypto";
-import { readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 const out = join(process.cwd(), "out");
-const media = join(out, "_next", "static", "media");
-
-let removed = 0;
-for (const f of readdirSync(media)) {
-  if (f.endsWith(".ts") && statSync(join(media, f)).isFile()) {
-    rmSync(join(media, f));
-    removed++;
-  }
+if (!existsSync(join(out, "index.html"))) {
+  throw new Error(`postbuild: no static export in ${out}. next.config must keep output: "export".`);
 }
+const roots = [out, join(process.cwd(), ".vercel", "output", "static")].filter((dir) => existsSync(dir));
 
-function walk(dir, files = []) {
+function walk(dir, keep, files = []) {
   for (const f of readdirSync(dir)) {
     const p = join(dir, f);
-    if (statSync(p).isDirectory()) walk(p, files);
-    else if (f.endsWith(".html")) files.push(p);
+    if (statSync(p).isDirectory()) walk(p, keep, files);
+    else if (keep(f)) files.push(p);
   }
   return files;
+}
+
+// TypeScript sources are never loaded at runtime; Turbopack sometimes copies worker sources.
+let removed = 0;
+for (const root of roots) {
+  const assets = join(root, "_next", "static");
+  if (!existsSync(assets)) continue;
+  for (const file of walk(assets, (f) => f.endsWith(".ts"))) {
+    rmSync(file);
+    removed++;
+  }
 }
 
 const BASE = [
@@ -50,7 +62,7 @@ const MODEL_HOSTS = "https://huggingface.co https://*.hf.co";
 const SCRIPT_RE = /<script(?![^>]*\bsrc=)([^>]*)>([\s\S]*?)<\/script>/g;
 let pages = 0;
 let hashes = 0;
-for (const file of walk(out)) {
+for (const file of roots.flatMap((root) => walk(root, (f) => f.endsWith(".html")))) {
   let html = readFileSync(file, "utf8");
   if (html.includes('http-equiv="Content-Security-Policy"')) continue;
   const scriptHashes = new Set();
@@ -86,4 +98,4 @@ const headers = `/*
 `;
 writeFileSync(join(out, "_headers"), headers);
 
-console.log(`postbuild: removed ${removed} stray source file(s); CSP injected into ${pages} pages (${hashes} inline script hashes)`);
+console.log(`postbuild: removed ${removed} stray source file(s); CSP injected into ${pages} pages (${hashes} inline script hashes) in ${roots.map((r) => r.slice(process.cwd().length + 1)).join(", ")}`);

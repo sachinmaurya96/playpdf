@@ -18,7 +18,9 @@ export interface FontInfo {
   bold?: boolean;
   /** Scripts this font has files for (embedded fonts). */
   scripts?: Script[];
-  kind: "Sans" | "Serif" | "Display" | "Mono" | "Handwriting" | "Indian";
+  kind: "Document" | "Sans" | "Serif" | "Display" | "Mono" | "Handwriting" | "Indian";
+  /** For "Document" fonts: the common font whose character widths it matches. */
+  matches?: string;
   /** Shown in the font picker, in this font. */
   sample?: string;
 }
@@ -28,6 +30,14 @@ const fallback = "'PP Noto Sans Devanagari', 'PP Roboto'";
 const face = (family: string, generic: string) => `'PP ${family}', ${fallback}, ${generic}`;
 
 export const FONTS: Record<FontFamily, FontInfo> = {
+  // Metric-compatible with the fonts most PDFs use (as in LibreOffice): same widths,
+  // so a line edited in an uploaded PDF keeps its length and looks the same.
+  Arimo: { label: "Arimo (Arial, Helvetica)", css: face("Arimo", "sans-serif"), slug: "arimo", italic: true, scripts: [...LATIN, "cyrillic", "greek"], kind: "Document", matches: "Arial" },
+  Tinos: { label: "Tinos (Times New Roman)", css: face("Tinos", "serif"), slug: "tinos", italic: true, scripts: [...LATIN, "cyrillic", "greek"], kind: "Document", matches: "Times New Roman" },
+  Carlito: { label: "Carlito (Calibri)", css: face("Carlito", "sans-serif"), slug: "carlito", italic: true, scripts: [...LATIN, "cyrillic", "greek"], kind: "Document", matches: "Calibri" },
+  Caladea: { label: "Caladea (Cambria)", css: face("Caladea", "serif"), slug: "caladea", italic: true, scripts: LATIN, kind: "Document", matches: "Cambria" },
+  Gelasio: { label: "Gelasio (Georgia)", css: face("Gelasio", "serif"), slug: "gelasio", italic: true, scripts: LATIN, kind: "Document", matches: "Georgia" },
+  Cousine: { label: "Cousine (Courier New)", css: face("Cousine", "monospace"), slug: "cousine", italic: true, scripts: [...LATIN, "cyrillic", "greek"], kind: "Document", matches: "Courier New" },
   Helvetica: { label: "Helvetica", css: `Helvetica, Arial, ${fallback}, sans-serif`, kind: "Sans" },
   Inter: { label: "Inter", css: face("Inter", "sans-serif"), slug: "inter", italic: true, scripts: [...LATIN, "cyrillic", "greek"], kind: "Sans" },
   Roboto: { label: "Roboto", css: face("Roboto", "sans-serif"), slug: "roboto", italic: true, scripts: [...LATIN, "cyrillic", "greek"], kind: "Sans" },

@@ -31,12 +31,14 @@ export interface OpenedPdf {
  * Opens PDF bytes. The buffer is copied because PDF.js transfers it to its worker.
  * Scripting, XFA and remote fetching are never enabled.
  */
-export async function openPdf(bytes: ArrayBuffer | Uint8Array, password?: string): Promise<OpenedPdf> {
+export async function openPdf(bytes: ArrayBuffer | Uint8Array, password?: string, options: { fontExtraProperties?: boolean } = {}): Promise<OpenedPdf> {
   const pdfjs = await loadPdfjs();
   const data = bytes instanceof Uint8Array ? bytes.slice() : new Uint8Array(bytes.slice(0));
   const task: PDFDocumentLoadingTask = pdfjs.getDocument({
     data,
     password,
+    // Font names and kinds (for matching fonts when editing a page's text); off for viewing.
+    fontExtraProperties: !!options.fontExtraProperties,
     cMapUrl: `${PDFJS_BASE}/cmaps/`,
     cMapPacked: true,
     standardFontDataUrl: `${PDFJS_BASE}/standard_fonts/`,

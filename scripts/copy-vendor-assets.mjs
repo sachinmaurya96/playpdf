@@ -63,6 +63,13 @@ const studioFonts = {
   hind: ["Hind", false, ["latin", "latin-ext", "devanagari"]],
   "noto-sans-devanagari": ["Noto Sans Devanagari", false, ["latin", "latin-ext", "devanagari"]],
   "source-code-pro": ["Source Code Pro", true, ["latin", "latin-ext", "cyrillic", "greek"]],
+  // Metric-compatible with Arial, Times New Roman, Courier New, Calibri, Cambria and Georgia.
+  arimo: ["Arimo", true, ["latin", "latin-ext", "cyrillic", "greek"]],
+  tinos: ["Tinos", true, ["latin", "latin-ext", "cyrillic", "greek"]],
+  cousine: ["Cousine", true, ["latin", "latin-ext", "cyrillic", "greek"]],
+  carlito: ["Carlito", true, ["latin", "latin-ext", "cyrillic", "greek"]],
+  caladea: ["Caladea", true, ["latin", "latin-ext"]],
+  gelasio: ["Gelasio", true, ["latin", "latin-ext"]],
 };
 const fontsOut = join(vendor, "fonts");
 rmSync(fontsOut, { recursive: true, force: true });

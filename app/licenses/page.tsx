@@ -33,6 +33,12 @@ const ROWS: [string, string, string, string][] = [
       ["Source Code Pro", "source-code-pro"],
     ] as const
   ).map(([name, slug]): [string, string, string, string] => [name, "Studio typeface, embedded in PDFs you export", "SIL Open Font License 1.1", `fontsource_${slug}.txt`]),
+  ...(
+    [
+      ["Arimo", "arimo", "Arial and Helvetica"], ["Tinos", "tinos", "Times New Roman"], ["Cousine", "cousine", "Courier New"],
+      ["Carlito", "carlito", "Calibri"], ["Caladea", "caladea", "Cambria"], ["Gelasio", "gelasio", "Georgia"],
+    ] as const
+  ).map(([name, slug, like]): [string, string, string, string] => [name, `Studio typeface with the same letter widths as ${like}, used when editing PDF text`, "SIL Open Font License 1.1", `fontsource_${slug}.txt`]),
 ];
 
 export default function LicensesPage() {

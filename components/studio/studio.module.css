@@ -258,9 +258,6 @@
   pointer-events: auto;
   touch-action: none;
 }
-@media (pointer: coarse) {
-  .handle { width: 18px; height: 18px; }
-}
 .handle[data-h="nw"] { left: -6px; top: -6px; cursor: nwse-resize; }
 .handle[data-h="n"] { left: calc(50% - 5px); top: -6px; cursor: ns-resize; }
 .handle[data-h="ne"] { right: -6px; top: -6px; cursor: nesw-resize; }
@@ -282,6 +279,20 @@
   touch-action: none;
 }
 .rotate::after { content: ""; position: absolute; left: 5px; top: 12px; width: 1.5px; height: 14px; background: var(--primary); }
+@media (pointer: coarse) {
+  /* Finger-sized, and just outside the box, so tapping the text itself still reaches it. */
+  .handle { width: 18px; height: 18px; }
+  .handle[data-h="nw"] { left: -20px; top: -20px; }
+  .handle[data-h="n"] { left: calc(50% - 9px); top: -20px; }
+  .handle[data-h="ne"] { right: -20px; top: -20px; }
+  .handle[data-h="e"] { right: -20px; top: calc(50% - 9px); }
+  .handle[data-h="se"] { right: -20px; bottom: -20px; }
+  .handle[data-h="s"] { left: calc(50% - 9px); bottom: -20px; }
+  .handle[data-h="sw"] { left: -20px; bottom: -20px; }
+  .handle[data-h="w"] { left: -20px; top: calc(50% - 9px); }
+  .rotate { top: -46px; left: calc(50% - 9px); width: 18px; height: 18px; }
+  .rotate::after { left: 8px; top: 18px; height: 8px; }
+}
 .guideV, .guideH { position: absolute; background: #d6336c; pointer-events: none; }
 .guideV { top: 0; bottom: 0; width: 1px; }
 .guideH { left: 0; right: 0; height: 1px; }
@@ -290,6 +301,9 @@
   z-index: 30;
   transform: translateX(-50%);
   display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  max-width: calc(100vw - 16px);
   gap: 2px;
   padding: 4px;
   background: var(--ink);
@@ -923,3 +937,17 @@
 @media (max-width: 720px) { .lockLabel { display: none; } .lockBtn { width: 32px; padding: 0; justify-content: center; } }
 .toast { position: fixed; z-index: 45; left: 50%; bottom: 56px; translate: -50% 0; display: inline-flex; align-items: center; gap: 8px; max-width: calc(100vw - 24px); margin: 0; padding: 8px 14px; border-radius: 999px; background: var(--ink); color: var(--canvas); font-size: 13px; font-weight: 600; box-shadow: var(--shadow-float); }
 @media (max-width: 720px) { .toast { bottom: 150px; } }
+
+/* Editing text, including lines from an uploaded PDF */
+.obj[data-type="text"][data-interactive] { cursor: text; }
+@media (hover: hover) {
+  .obj[data-type="text"][data-interactive]:not([data-selected]):not([data-editing]):hover { outline: 1px dashed color-mix(in srgb, var(--primary) 70%, transparent); outline-offset: 2px; }
+}
+.obj[data-editing] { outline: 2px solid var(--primary); outline-offset: 3px; border-radius: 1px; z-index: 2; }
+.obj[data-editing] .textEdit { caret-color: var(--primary); }
+.converting { position: absolute; z-index: 8; top: 12px; left: 50%; translate: -50% 0; display: inline-flex; align-items: center; gap: 8px; margin: 0; padding: 7px 14px; border-radius: 999px; background: var(--ink); color: var(--canvas); font-size: 13px; font-weight: 600; box-shadow: var(--shadow-float); pointer-events: none; }
+.convertingDot { width: 8px; height: 8px; border-radius: 50%; background: var(--primary); animation: restoring 0.8s ease-in-out infinite alternate; }
+.toast[data-kind="error"] { background: var(--danger); color: #fff; }
+.editLimits { font-size: 13px; color: var(--text); }
+.editLimits summary { cursor: pointer; font-weight: 600; }
+.editLimits p { margin: 6px 0 0; line-height: 1.5; }

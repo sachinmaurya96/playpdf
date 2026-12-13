@@ -199,9 +199,10 @@ export function Picker({
   );
 }
 
-const KINDS = ["Sans", "Serif", "Display", "Handwriting", "Indian", "Mono"] as const;
+const KINDS = ["Sans", "Serif", "Display", "Handwriting", "Indian", "Mono", "Document"] as const;
 const KIND_LABEL: Record<(typeof KINDS)[number], string> = {
   Sans: "Sans serif", Serif: "Serif", Display: "Display", Handwriting: "Handwriting", Indian: "Hindi and Devanagari", Mono: "Monospace",
+  Document: "Matches common document fonts",
 };
 const FONT_OPTIONS: PickerOption[] = KINDS.flatMap((k) =>
   FONT_LIST.filter((f) => FONTS[f].kind === k).map((f) => ({

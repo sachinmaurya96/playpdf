@@ -4,7 +4,7 @@
 // floating format bar for text boxes.
 import { useEffect, useRef, useState } from "react";
 import {
-  AlignCenter, AlignLeft, AlignRight, Bold, Circle, Film, Heading1, Heading2, Image as ImageIcon, Italic, List, ListOrdered, Minus, Plus, Quote,
+  AlignCenter, AlignJustify, AlignLeft, AlignRight, Bold, Circle, Film, Heading1, Heading2, Image as ImageIcon, Italic, List, ListOrdered, Minus, Plus, Quote,
   Square, Star, Type, Underline,
 } from "lucide-react";
 import { addImageAsset } from "@/lib/studio/docs";
@@ -264,8 +264,8 @@ export function Composer({ page, x, y, zoom, onClose, onNext }: {
 
 /* ---------------------------------------------------------- Format bar */
 
-const ALIGN = { left: AlignLeft, center: AlignCenter, right: AlignRight } as const;
-const NEXT_ALIGN = { left: "center", center: "right", right: "left" } as const;
+const ALIGN = { left: AlignLeft, center: AlignCenter, right: AlignRight, justify: AlignJustify } as const;
+const NEXT_ALIGN = { left: "center", center: "right", right: "justify", justify: "left" } as const;
 
 /** Quick formatting for the selected text box, shown just above it. */
 export function FormatBar({ o, zoom, editing, page }: { o: TextObject; zoom: number; editing: boolean; page: { w: number; h: number } }) {
@@ -292,7 +292,7 @@ export function FormatBar({ o, zoom, editing, page }: { o: TextObject; zoom: num
       <StylePicker label="Text style" placeholder="Style" keepFocus onPick={(i) => set(TEXT_PRESETS[i].style)} />
       <FontPicker value={o.font} keepFocus onChange={(font) => set({ font })} />
       <button type="button" aria-label="Smaller text" onClick={() => set({ size: Math.max(4, o.size - (o.size > 24 ? 4 : 1)) })}>A−</button>
-      <span className={styles.fmtSize} aria-live="polite">{o.size}</span>
+      <span className={styles.fmtSize} aria-live="polite">{Math.round(o.size * 10) / 10}</span>
       <button type="button" aria-label="Larger text" onClick={() => set({ size: Math.min(200, o.size + (o.size >= 24 ? 4 : 1)), h: Math.max(o.h, (o.size + 4) * o.lineHeight + 4) })}>A+</button>
       <button type="button" aria-label="Bold" aria-pressed={o.bold} onClick={() => set({ bold: !o.bold })}><Bold size={15} aria-hidden="true" /></button>
       <button type="button" aria-label="Italic" aria-pressed={o.italic} onClick={() => set({ italic: !o.italic })}><Italic size={15} aria-hidden="true" /></button>

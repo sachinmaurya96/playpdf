@@ -34,8 +34,8 @@ export function EditPdfText({ pageId, autoStart = false, onClose, onDone }: { pa
     setStage("Reading PDF text");
     try {
       const ids = scope === "all" ? getState().pages.map((p) => p.id) : [pageId];
-      const count = await makeTextEditable(ids, setStage, abort.signal);
-      if (alive.current) onDone(count);
+      const lines = await makeTextEditable(ids, setStage, abort.signal);
+      if (alive.current) onDone(lines.length);
     } catch (e) {
       if (!alive.current) return;
       const err = toToolError(e);
@@ -51,8 +51,12 @@ export function EditPdfText({ pageId, autoStart = false, onClose, onDone }: { pa
       if (e.key === "Escape") { if (stage) controller.current?.abort(); else onClose(); }
     }}>
       <h2 id={`${id}-title`} className={styles.dialogTitle}>Edit existing PDF text</h2>
-      <p>Turn the page’s existing text into editable text boxes. Then double-click any text to change it, or select a box to move, format or delete it.</p>
-      <p className="note note-warning">Original text keeps its appearance until you change it. Edited text uses Studio’s fonts and may need a spacing adjustment. Links become plain text. Pages with forms or annotations must be flattened first. Scanned pages need OCR and cannot be converted yet.</p>
+      <p>Studio turns the PDF’s text into editable lines and paragraphs. Text looks exactly as before until you change it; changed text uses the closest matching font, and paragraphs re-wrap as you type.</p>
+      <p className="field-hint">Tip: you don’t need this dialog for one page. Just double-click any text on the page to start editing it.</p>
+      <details className={styles.editLimits}>
+        <summary>What can’t be edited yet</summary>
+        <p>Scanned pages (pictures of text) need OCR, which isn’t available yet. Pages with form fields or comments must be flattened first. Links on an edited page become plain text.</p>
+      </details>
       {!autoStart && <><label className="field-label" htmlFor={`${id}-scope`}>Pages to convert</label>
       <select id={`${id}-scope`} className="select" value={scope} disabled={!!stage} onChange={(e) => setScope(e.target.value)}>
         <option value="page">Current page</option>

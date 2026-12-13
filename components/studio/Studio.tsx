@@ -79,7 +79,7 @@ export function Studio() {
   const readOnly = useStudio((s) => !!s.locked);
   const [lockFlash, setLockFlash] = useState(0);
   // A short message for refused edits, shown on every screen size (the status bar is hidden on phones).
-  const [toast, setToast] = useState<string | null>(null);
+  const [toast, setToast] = useState<{ text: string; icon?: "lock" | "error" } | null>(null);
   useEffect(() => {
     if (!toast) return;
     const t = window.setTimeout(() => setToast(null), 2800);
@@ -194,7 +194,7 @@ export function Studio() {
     () =>
       onBlockedEdit(() => {
         setStatus("This PDF is locked. Unlock it (top bar) to make changes.");
-        setToast("This PDF is locked. Unlock it to make changes.");
+        setToast({ text: "This PDF is locked. Unlock it to make changes.", icon: "lock" });
         setLockFlash((n) => n + 1);
       }),
     [],
@@ -369,7 +369,7 @@ export function Studio() {
   function chooseTool(t: Tool) {
     if (getState().locked && t !== "select" && t !== "hand") {
       setStatus("This PDF is locked. Unlock it (top bar) to make changes.");
-      setToast("This PDF is locked. Unlock it to make changes.");
+      setToast({ text: "This PDF is locked. Unlock it to make changes.", icon: "lock" });
       setLockFlash((n) => n + 1);
       return;
     }
@@ -937,7 +937,7 @@ export function Studio() {
         <main id="main" className={styles.center} data-has-doc={hasDoc || undefined}>
           {hasDoc && <ToolDock tool={tool} setTool={chooseTool} locked={readOnly} onImage={() => imageRef.current?.click()} onSign={() => setSigning(true)} onVoice={() => openVoiceTyping()} />}
           {hasDoc ? (
-            <Canvas zoom={zoom} tool={tool} toolStyle={toolStyle} layout={layout} scrollRef={scrollRef} onToolDone={() => setTool("select")} onCurrentPage={setCurrent} onEditSource={(id, immediate) => { setEditingPdfDirect(!!immediate); setEditingPdfPage(id); }} onAskAi={(t) => { setAiText(t); setRight(true); setRightTab("ai"); }} />
+            <Canvas zoom={zoom} tool={tool} toolStyle={toolStyle} layout={layout} scrollRef={scrollRef} onToolDone={() => setTool("select")} onCurrentPage={setCurrent} onNotice={(text, error) => { setStatus(text); setToast({ text, icon: error ? "error" : undefined }); }} onAskAi={(t) => { setAiText(t); setRight(true); setRightTab("ai"); }} />
           ) : restoring ? (
             <p className={styles.restoring} role="status">
               <span className={styles.restoringDot} aria-hidden="true" /> Restoring your work…
@@ -984,7 +984,11 @@ export function Studio() {
       {exportPreset && <ExportDialog preset={exportPreset} onClose={() => setExportPreset(null)} />}
       {palette && <CommandPalette commands={palette.commands} extra={palette.extra} onClose={() => setPalette(null)} />}
       {shortcuts && <ShortcutsDialog onClose={() => setShortcuts(false)} />}
-      {toast && <p className={styles.toast} role="status"><Lock size={14} aria-hidden="true" /> {toast}</p>}
+      {toast && (
+        <p className={styles.toast} role={toast.icon === "error" ? "alert" : "status"} data-kind={toast.icon}>
+          {toast.icon === "lock" && <Lock size={14} aria-hidden="true" />} {toast.text}
+        </p>
+      )}
       {hasDoc && <VoiceHost onNewText={addSpokenText} onUpdateText={updateSpokenText} />}
       {signing && <SignatureDialog onClose={() => setSigning(false)} onInsert={(f) => { setSigning(false); void insertImage(f, true); }} />}
     </div>

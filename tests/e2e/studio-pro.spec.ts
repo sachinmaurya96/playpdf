@@ -379,8 +379,16 @@ test("Lock stops all editing until it's unlocked; it starts unlocked and survive
   // Unlock: editing works again.
   await page.getByRole("banner").getByRole("button", { name: "Locked" }).click();
   const p1b = page.locator("[data-page-root]").first();
-  await p1b.getByText("Document title").dblclick();
-  await page.keyboard.press("End");
+  // Double-click the end of the title: the cursor goes where it was clicked.
+  const end = await p1b.getByText("Document title").evaluate((el) => {
+    const text = el.firstChild!;
+    const r = document.createRange();
+    r.setStart(text, text.textContent!.length - 1);
+    r.setEnd(text, text.textContent!.length);
+    const b = r.getBoundingClientRect();
+    return { x: b.right - 1, y: b.top + b.height / 2 };
+  });
+  await page.mouse.dblclick(end.x, end.y);
   await page.keyboard.type(" v2");
   await page.keyboard.press("Enter");
   await expect(p1b.getByText("Document title v2")).toBeVisible();
