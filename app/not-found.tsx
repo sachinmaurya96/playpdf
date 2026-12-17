@@ -3,6 +3,15 @@ import { ArrowRight } from "lucide-react";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 
+export const metadata = {
+  title: "Page not found",
+  description: "This PlayPDF page could not be found. Browse the available PDF tools to continue.",
+  robots: { index: false, follow: true },
+  alternates: { canonical: null },
+  openGraph: null,
+  twitter: null,
+};
+
 export default function NotFound() {
   return (
     <>

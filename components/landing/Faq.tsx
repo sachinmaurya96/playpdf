@@ -75,9 +75,9 @@ export function Faq() {
       q: "Can I edit the existing text in a PDF?",
       a: (
         <>
-          Not directly. PlayPDF can add page numbers and watermarks, and rearrange, rotate or crop pages, but it
-          doesn&apos;t rewrite text that&apos;s already in a PDF. Reliable in-place editing needs the original fonts
-          and layout, which PDFs often don&apos;t include.
+          Yes. Open PlayPDF Studio and choose Edit PDF text to make the uploaded page&apos;s text editable.
+          Fonts and layout may be approximated when the original fonts aren&apos;t available. Image-only scanned
+          pages need OCR before their text can be edited. You can also add text boxes, annotations and signatures.
         </>
       ),
     },

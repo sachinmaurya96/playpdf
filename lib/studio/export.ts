@@ -4,9 +4,9 @@ import { ToolError } from "../errors";
 import { runPdfJob, runQpdfJob, type StageInfo } from "../jobs";
 import { assets } from "./store";
 import { visualSize, type StudioState, type TextObject } from "./types";
-import { FONT_DIR, filesFor } from "./fonts";
+import { FONT_DIR, encodable, filesFor, symbolFile } from "./fonts";
 import { originalTextAppearance } from "./text-appearance";
-import { loadFonts, paragraphLines } from "./text-metrics";
+import { loadFonts, paragraphLines, textPicture } from "./text-metrics";
 
 export type ExportFormat = "pdf" | "pdf-pages" | "jpg" | "png" | "txt" | "md" | "json";
 
@@ -155,10 +155,20 @@ async function compose(
       inputs.push(v.bytes.slice().buffer);
     }
     let need: string[] = [];
-    try {
-      need = o.type === "text" ? filesFor(o.font, o.bold, o.italic, o.text) : [];
-    } catch {
-      // Characters no font has: the export engine reports which one.
+    let picture: number | undefined;
+    if (o.type === "text") {
+      // Characters no font here has (emoji, scripts without a font yet): the box goes in as a
+      // picture of its text, drawn as on screen, with invisible searchable words for the rest.
+      if (browser && !appearance && encodable(o.text) !== o.text) {
+        picture = inputs.length;
+        inputs.push((await textPicture(o)).slice().buffer);
+      }
+      need = filesFor(o.font, o.bold, o.italic, encodable(o.text));
+      // Symbol fonts stand in for signs a text font's file lacks.
+      for (const ch of o.text) {
+        const file = symbolFile(ch.codePointAt(0)!);
+        if (file && !need.includes(file)) need.push(file);
+      }
     }
     for (const file of need) {
       if ((opts.fonts ??= {})[file] !== undefined) continue;
@@ -168,7 +178,7 @@ async function compose(
       opts.fonts[file] = inputs.length;
       inputs.push(await res.arrayBuffer());
     }
-    opts.objects.push({ ...o, pageIndex: idx, ...(reflowed(o) && { wrap: paragraphLines(o as TextObject) }) });
+    opts.objects.push({ ...o, pageIndex: idx, ...(reflowed(o) && { wrap: paragraphLines(o as TextObject) }), ...(picture !== undefined && { picture }) });
   }
   const [out] = await runPdfJob("studio-export", inputs, opts, { signal, onStage: stage });
   return out.bytes;

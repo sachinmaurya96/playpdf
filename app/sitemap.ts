@@ -1,17 +1,16 @@
 import type { MetadataRoute } from "next";
 import { readyTools } from "@/lib/catalog";
 import { TOOL_CONTENT } from "@/lib/tool-content";
-import { SITE_URL } from "@/lib/site";
+import { absoluteUrl, IS_INDEXABLE } from "@/lib/site";
+import { SEO_PAGES } from "@/lib/seo";
 
 export const dynamic = "force-static";
 
-const PAGES = ["/", "/studio/", "/dashboard/", "/privacy/", "/about/", "/accessibility/", "/terms/", "/licenses/"];
-
-/** Canonical ready routes only; empty until a production origin is configured. */
+/** Indexable, canonical pages only. Do not invent modification dates. */
 export default function sitemap(): MetadataRoute.Sitemap {
-  if (!SITE_URL) return [];
+  if (!IS_INDEXABLE) return [];
   const tools = readyTools()
     .filter((t) => t.slug in TOOL_CONTENT)
     .map((t) => `/${t.slug}/`);
-  return [...PAGES, ...tools].map((path) => ({ url: `${SITE_URL}${path}` }));
+  return [...Object.keys(SEO_PAGES), ...tools].map((path) => ({ url: absoluteUrl(path) }));
 }

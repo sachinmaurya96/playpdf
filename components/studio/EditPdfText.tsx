@@ -7,7 +7,7 @@ import { makeTextEditable } from "@/lib/studio/reconstruct";
 import { toToolError } from "@/lib/errors";
 import styles from "./studio.module.css";
 
-export function EditPdfText({ pageId, autoStart = false, onClose, onDone }: { pageId: string; autoStart?: boolean; onClose: () => void; onDone: (count: number) => void }) {
+export function EditPdfText({ pageId, autoStart = false, onClose, onDone }: { pageId: string; autoStart?: boolean; onClose: () => void; onDone: (count: number, flattened: number) => void }) {
   const pages = useStudio((s) => s.pages);
   const [scope, setScope] = useState("page");
   const [stage, setStage] = useState("");
@@ -34,8 +34,8 @@ export function EditPdfText({ pageId, autoStart = false, onClose, onDone }: { pa
     setStage("Reading PDF text");
     try {
       const ids = scope === "all" ? getState().pages.map((p) => p.id) : [pageId];
-      const lines = await makeTextEditable(ids, setStage, abort.signal);
-      if (alive.current) onDone(lines.length);
+      const { objects, flattened } = await makeTextEditable(ids, setStage, abort.signal);
+      if (alive.current) onDone(objects.length, flattened);
     } catch (e) {
       if (!alive.current) return;
       const err = toToolError(e);
@@ -55,7 +55,7 @@ export function EditPdfText({ pageId, autoStart = false, onClose, onDone }: { pa
       <p className="field-hint">Tip: you don’t need this dialog for one page. Just double-click any text on the page to start editing it.</p>
       <details className={styles.editLimits}>
         <summary>What can’t be edited yet</summary>
-        <p>Scanned pages (pictures of text) need OCR, which isn’t available yet. Pages with form fields or comments must be flattened first. Links on an edited page become plain text.</p>
+        <p>Scanned pages (pictures of text) need OCR, which isn’t available yet. Comments, highlights and form fields become part of the page’s picture (Undo brings them back), and links on an edited page become plain text.</p>
       </details>
       {!autoStart && <><label className="field-label" htmlFor={`${id}-scope`}>Pages to convert</label>
       <select id={`${id}-scope`} className="select" value={scope} disabled={!!stage} onChange={(e) => setScope(e.target.value)}>

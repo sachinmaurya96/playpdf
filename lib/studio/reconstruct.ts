@@ -114,6 +114,25 @@ export function reconstructText(
   };
 }
 
+// Word's bullets and check boxes come from symbol fonts (Symbol, Wingdings) as private-use codes.
+const PRIVATE_SIGNS: Record<number, string> = {
+  0xf0b7: "•", 0xf0a7: "▪", 0xf0d8: "➢", 0xf076: "❖", 0xf0fc: "✓", 0xf0fb: "✗", 0xf06c: "●", 0xf06e: "■", 0xf071: "❑", 0xf075: "◆", 0xf0a8: "□",
+};
+
+/**
+ * Text as it should be edited: accents composed, typographic ligatures (ﬁ, ﬂ) as letters, CJK
+ * radicals and compatibility ideographs as the characters they stand for, symbol-font bullets as
+ * real signs (other private-use codes are bullets far more often than not), and no control
+ * characters (glyphs the PDF gives no text for).
+ */
+export function cleanText(s: string): string {
+  return s
+    .normalize("NFC")
+    .replace(/[\ufb00-\ufb06\u2e80-\u2fdf\uf900-\ufaff]/g, (c) => c.normalize("NFKC"))
+    .replace(/[\ue000-\uf8ff]/g, (c) => PRIVATE_SIGNS[c.charCodeAt(0)] ?? "•")
+    .replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, "");
+}
+
 type LineMetrics = { baseline: number; width: number; lines?: NonNullable<TextObject["appearance"]>["lines"] };
 const LIST_START = /^\s*([•▪◦‣●○■□–—*-]|\d{1,3}[.)]|[a-z][.)])\s/i;
 const SENTENCE_END = /[.!?:;]["'”’)]?\s*$/;
@@ -225,8 +244,9 @@ async function convertPage(page: StudioPage, pdf: PDFPageProxy, signal?: AbortSi
   const { OPS, AnnotationMode } = await loadPdfjs();
   const [content, operators] = await Promise.all([pdf.getTextContent(), pdf.getOperatorList()]);
   cancelled(signal);
-  const annotations = await pdf.getAnnotations();
-  if (annotations.some((annotation) => annotation.subtype !== "Link")) throw new ToolError("UNSUPPORTED", "This page contains forms or annotations. Flatten them before converting its text.");
+  // Comments, highlights, stamps and form fields become part of the page's picture (their text
+  // included), so the page can still be edited; links on a converted page become plain text.
+  const flatten = (await pdf.getAnnotations()).some((annotation) => annotation.subtype !== "Link");
   const items = content.items.filter((item): item is TextItem => "str" in item && !!item.str.trim());
   if (!items.length) return null;
   if (items.length > 10_000) throw new ToolError("TOO_LARGE", "This page has too many text fragments to edit comfortably.");
@@ -235,8 +255,13 @@ async function convertPage(page: StudioPage, pdf: PDFPageProxy, signal?: AbortSi
   const runs: { start: number; end: number; color: string }[] = [];
   let all = "", color = "#000000", mode = 0, opacity = 1;
   const stack: { color: string; mode: number; opacity: number }[] = [];
+  let annotationDepth = 0;
   for (let i = 0; i < operators.fnArray.length; i++) {
     const op = operators.fnArray[i], args = operators.argsArray[i];
+    // An annotation's own drawing (a comment's text, a form field's value) isn't page text.
+    if (op === OPS.beginAnnotation) annotationDepth++;
+    else if (op === OPS.endAnnotation) annotationDepth--;
+    if (annotationDepth > 0) continue;
     if (op === OPS.save) stack.push({ color, mode, opacity });
     else if (op === OPS.restore) { const previous = stack.pop(); if (previous) ({ color, mode, opacity } = previous); }
     else if (op === OPS.setTextRenderingMode) mode = args[0];
@@ -249,7 +274,8 @@ async function convertPage(page: StudioPage, pdf: PDFPageProxy, signal?: AbortSi
       // changes surrounding artwork. Neither can safely use this conversion.
       if (mode !== 0 || opacity !== 1) throw new ToolError("UNSUPPORTED", "This page uses invisible, transparent, outlined or clipping text. Its text cannot be converted safely yet.");
       const glyphs = args.flat().filter((glyph: unknown): glyph is { unicode: string } => !!glyph && typeof glyph === "object" && "unicode" in glyph);
-      const value = glyphs.map((glyph: { unicode: string }) => glyph.unicode).join("").replace(/\s/g, "");
+      // Cleaned like the extracted text, so a ligature glyph (ﬃ) matches its letters (ffi).
+      const value = cleanText(glyphs.map((glyph: { unicode: string }) => glyph.unicode).join("")).replace(/\s/g, "");
       runs.push({ start: all.length, end: all.length + value.length, color });
       all += value;
     }
@@ -266,31 +292,45 @@ async function convertPage(page: StudioPage, pdf: PDFPageProxy, signal?: AbortSi
       name = font?.name ?? name;
       flags = { bold: !!(font?.bold || font?.black), italic: !!font?.italic, serif: font?.isSerifFont ?? flags.serif, mono: font?.isMonospace ?? flags.mono };
     } catch { /* Font-family fallback. */ }
-    const at = all.indexOf(item.str.replace(/\s/g, ""), cursor);
-    const run = at >= 0 ? runs.find((r) => at >= r.start && at < r.end) : undefined;
-    if (at >= 0) cursor = at + item.str.replace(/\s/g, "").length;
+    const key = cleanText(item.str).replace(/\s/g, "");
+    const at = all.indexOf(key, cursor);
+    // Unmatched text takes the colour of the text drawn next, not black.
+    const run = at >= 0 ? runs.find((r) => at >= r.start && at < r.end) : runs.find((r) => r.end > cursor);
+    if (at >= 0) cursor = at + key.length;
     const a = viewport.transform, b = item.transform;
     const dx = a[0] * b[0] + a[2] * b[1], dy = a[1] * b[0] + a[3] * b[1];
     const len = Math.hypot(dx, dy) || 1;
     const [ox, oy] = viewport.convertToViewportPoint(b[4], b[5]);
     const ux = dx / len, uy = dy / len;
     return {
-      item: { ...item }, style, name, color: run?.color ?? "#000000", ox, oy, ux, uy, serif: flags.serif, mono: flags.mono,
+      item: { ...item, str: cleanText(item.str) }, style, name, color: run?.color ?? "#000000", ox, oy, ux, uy, serif: flags.serif, mono: flags.mono,
       bold: flags.bold || isBold(name), italic: flags.italic || isItalic(name),
       size: Math.max(1, Math.hypot(b[2], b[3])), along: ox * ux + oy * uy, across: -ox * uy + oy * ux,
     };
   });
   // Many PDFs split a line into words or pieces. Pieces that continue the same line in the
-  // same font and colour become one line, so a sentence is edited as a sentence.
+  // same font and colour become one line, so a sentence is edited as a sentence. Another font
+  // continues the line too when it only draws signs (an arrow, a tick, an emoji, a currency sign:
+  // the PDF's maker took them from a fallback font) or carries on inside a word (a ligature);
+  // a change of style between words (a bold word) stays separate.
+  const letters = (t: string) => /\p{L}/u.test(t);
   const lines: typeof fragments = [];
   for (const f of fragments) {
     const prev = lines[lines.length - 1];
     if (
-      prev && prev.item.fontName === f.item.fontName && prev.color === f.color && Math.abs(prev.size - f.size) < 0.5 &&
+      prev && prev.color === f.color && Math.abs(prev.size - f.size) < 0.5 &&
       Math.abs(prev.ux - f.ux) < 0.01 && Math.abs(prev.uy - f.uy) < 0.01 && Math.abs(prev.across - f.across) < prev.size * 0.2
     ) {
       const gap = f.along - (prev.along + Math.abs(prev.item.width));
-      if (gap > -prev.size * 0.3 && gap < prev.size * 0.8) {
+      const sameFont = prev.item.fontName === f.item.fontName;
+      const signs = !letters(prev.item.str) || !letters(f.item.str);
+      const midWord = gap < prev.size * 0.1 && !/\s$/.test(prev.item.str) && !/^\s/.test(f.item.str);
+      if ((sameFont || signs || midWord) && gap > -prev.size * 0.3 && gap < prev.size * 0.8) {
+        // A line that began with signs takes the font of its words.
+        if (!sameFont && !letters(prev.item.str) && letters(f.item.str)) {
+          Object.assign(prev, { style: f.style, name: f.name, bold: f.bold, italic: f.italic, serif: f.serif, mono: f.mono });
+          prev.item = { ...prev.item, fontName: f.item.fontName };
+        }
         const space = gap > prev.size * 0.15 && !/\s$/.test(prev.item.str) && !/^\s/.test(f.item.str) ? " " : "";
         prev.item = { ...prev.item, str: prev.item.str + space + f.item.str, width: f.along + Math.abs(f.item.width) - prev.along };
         continue;
@@ -337,12 +377,8 @@ async function convertPage(page: StudioPage, pdf: PDFPageProxy, signal?: AbortSi
       o.w = Math.max(o.w, widest + 4.5);
     }
   }
-  // Reject unsupported scripts before changing the document, not during export.
-  const { filesFor } = await import("./fonts");
-  for (const item of text) {
-    try { filesFor(item.font, item.bold, item.italic, item.text); }
-    catch { throw new ToolError("UNSUPPORTED", "This page contains characters that the available editing fonts cannot reproduce."); }
-  }
+  // Every character stays editable: signs come from symbol fonts, and text with characters no
+  // font here has (emoji, other scripts) is exported as a picture of the text (lib/studio/export).
   let scale = 200 / 72;
   const pixels = viewport.width * viewport.height * scale * scale;
   if (pixels > currentBudget().maxPagePixels) scale *= Math.sqrt(currentBudget().maxPagePixels / pixels);
@@ -350,8 +386,21 @@ async function convertPage(page: StudioPage, pdf: PDFPageProxy, signal?: AbortSi
   canvas.width = Math.max(1, Math.ceil(viewport.width * scale));
   canvas.height = Math.max(1, Math.ceil(viewport.height * scale));
   cancelled(signal);
-  const task = pdf.render({ canvas, viewport: pdf.getViewport({ scale, rotation: viewport.rotation }), background: "#ffffff", annotationMode: AnnotationMode.DISABLE,
-    operationsFilter: (index, list) => !textOps.has(list.fnArray[index]),
+  // Which operators belong to an annotation, worked out as the operator list streams in.
+  const scans = new WeakMap<object, { marks: boolean[]; depth: number }>();
+  const inAnnotation = (index: number, list: { fnArray: number[] }) => {
+    let scan = scans.get(list);
+    if (!scan) scans.set(list, (scan = { marks: [], depth: 0 }));
+    for (let i = scan.marks.length; i < list.fnArray.length; i++) {
+      if (list.fnArray[i] === OPS.beginAnnotation) scan.depth++;
+      scan.marks.push(scan.depth > 0);
+      if (list.fnArray[i] === OPS.endAnnotation) scan.depth--;
+    }
+    return scan.marks[index];
+  };
+  const annotationMode = flatten ? AnnotationMode.ENABLE : AnnotationMode.DISABLE;
+  const task = pdf.render({ canvas, viewport: pdf.getViewport({ scale, rotation: viewport.rotation }), background: "#ffffff", annotationMode,
+    operationsFilter: (index, list) => !textOps.has(list.fnArray[index]) || inAnnotation(index, list),
   });
   const abort = () => task.cancel();
   signal?.addEventListener("abort", abort, { once: true });
@@ -364,7 +413,7 @@ async function convertPage(page: StudioPage, pdf: PDFPageProxy, signal?: AbortSi
     // Difference against the text-free artwork leaves background pixels clear,
     // so moving/deleting a line cannot cover or erase the artwork underneath.
     const background = canvas.getContext("2d")!.getImageData(0, 0, canvas.width, canvas.height);
-    const original = pdf.render({ canvas, viewport: pdf.getViewport({ scale, rotation: viewport.rotation }), background: "#ffffff", annotationMode: AnnotationMode.DISABLE });
+    const original = pdf.render({ canvas, viewport: pdf.getViewport({ scale, rotation: viewport.rotation }), background: "#ffffff", annotationMode });
     const abortOriginal = () => original.cancel();
     signal?.addEventListener("abort", abortOriginal, { once: true });
     try { await original.promise; } finally { signal?.removeEventListener("abort", abortOriginal); }
@@ -400,7 +449,7 @@ async function convertPage(page: StudioPage, pdf: PDFPageProxy, signal?: AbortSi
       }
     } finally { crop.width = crop.height = 0; }
     cancelled(signal);
-    return { page: { ...page, docId: null, srcIndex: 0, baseRotation: 0, rotation: 0, width: viewport.width, height: viewport.height } as StudioPage, text, bytes, appearances };
+    return { page: { ...page, docId: null, srcIndex: 0, baseRotation: 0, rotation: 0, width: viewport.width, height: viewport.height } as StudioPage, text, bytes, appearances, flatten };
   } finally {
     signal?.removeEventListener("abort", abort);
     canvas.width = canvas.height = 0;
@@ -438,5 +487,6 @@ export async function makeTextEditable(ids: string[], onStage: (stage: string) =
   }
   const text = converted.flatMap((r) => r.text);
   commit((state) => ({ ...state, pages: state.pages.map((p) => pages.get(p.id) ?? p), objects: [...text, ...state.objects], selection: [] }));
-  return text;
+  // How many pages had comments, highlights or form fields drawn into their picture.
+  return { objects: text, flattened: converted.filter((r) => r.flatten).length };
 }

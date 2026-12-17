@@ -1,13 +1,8 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { InfoPage } from "@/components/site/InfoPage";
-import { absoluteUrl } from "@/lib/site";
 
-export const metadata: Metadata = {
-  title: "Privacy",
-  description: "How PlayPDF handles your documents: processed in your browser, never uploaded, and kept only while your tab is open.",
-  alternates: absoluteUrl("/privacy/") ? { canonical: absoluteUrl("/privacy/") } : undefined,
-};
+export const metadata = pageMetadata("/privacy/");
 
 export default function PrivacyPage() {
   return (

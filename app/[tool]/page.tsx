@@ -10,6 +10,9 @@ import { getCategory } from "@/lib/catalog";
 import { getToolContent } from "@/lib/tool-content";
 import { relatedTools, routedTools } from "@/lib/routes";
 import { absoluteUrl, SITE_NAME } from "@/lib/site";
+import { createMetadata } from "@/lib/seo";
+import { webApplication } from "@/lib/structured-data";
+import { JsonLd } from "@/components/site/JsonLd";
 import styles from "./tool.module.css";
 
 export const dynamicParams = false;
@@ -31,21 +34,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { tool: slug } = await params;
   const r = resolve(slug);
   if (!r) return {};
-  const url = absoluteUrl(`/${slug}/`);
-  const preview = r.tool.status === "planned";
-  return {
+  return createMetadata({
+    path: `/${slug}/`,
     title: r.content.seoTitle,
     description: r.content.seoDescription,
-    alternates: url ? { canonical: url } : undefined,
-    robots: preview || r.tool.status === "experimental" ? { index: false, follow: true } : undefined,
-    openGraph: {
-      title: `${r.content.seoTitle} | ${SITE_NAME}`,
-      description: r.content.seoDescription,
-      url,
-      siteName: SITE_NAME,
-      type: "website",
-    },
-  };
+    index: r.tool.status === "ready",
+  });
 }
 
 export default async function ToolPage({ params }: Props) {
@@ -67,16 +61,12 @@ export default async function ToolPage({ params }: Props) {
         { "@type": "ListItem", position: 3, name: tool.name, item: url },
       ],
     },
-    {
-      "@context": "https://schema.org",
-      "@type": "WebApplication",
+    webApplication({
+      path: `/${slug}/`,
       name: `${tool.name} — ${SITE_NAME}`,
       description: content.seoDescription,
-      url,
-      applicationCategory: "UtilitiesApplication",
-      operatingSystem: "Any",
-      browserRequirements: "Requires a modern browser with JavaScript and Web Workers.",
-    },
+      features: content.steps.map(([title]) => title),
+    }),
   ];
 
   return (
@@ -192,7 +182,7 @@ export default async function ToolPage({ params }: Props) {
         </div>
       </main>
       <Footer />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
+      <JsonLd data={jsonLd} />
     </>
   );
 }

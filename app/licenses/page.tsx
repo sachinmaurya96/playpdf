@@ -1,10 +1,7 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import { InfoPage } from "@/components/site/InfoPage";
 
-export const metadata: Metadata = {
-  title: "Open-source licences",
-  description: "Open-source software and fonts used by PlayPDF, with their licences.",
-};
+export const metadata = pageMetadata("/licenses/");
 
 const ROWS: [string, string, string, string][] = [
   ["PDF.js (pdfjs-dist)", "Rendering and reading PDFs", "Apache-2.0", "pdfjs-dist.txt"],
@@ -39,6 +36,9 @@ const ROWS: [string, string, string, string][] = [
       ["Carlito", "carlito", "Calibri"], ["Caladea", "caladea", "Cambria"], ["Gelasio", "gelasio", "Georgia"],
     ] as const
   ).map(([name, slug, like]): [string, string, string, string] => [name, `Studio typeface with the same letter widths as ${like}, used when editing PDF text`, "SIL Open Font License 1.1", `fontsource_${slug}.txt`]),
+  ...(
+    [["Noto Sans Math", "noto-sans-math"], ["Noto Sans Symbols 2", "noto-sans-symbols-2"], ["Noto Sans Symbols", "noto-sans-symbols"]] as const
+  ).map(([name, slug]): [string, string, string, string] => [name, "Arrows, check marks, shapes and maths signs in Studio text, embedded in PDFs you export", "SIL Open Font License 1.1", `fontsource_${slug}.txt`]),
 ];
 
 export default function LicensesPage() {

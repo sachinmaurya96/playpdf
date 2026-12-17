@@ -1,11 +1,8 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { InfoPage } from "@/components/site/InfoPage";
 
-export const metadata: Metadata = {
-  title: "Terms",
-  description: "The terms for using PlayPDF.",
-};
+export const metadata = pageMetadata("/terms/");
 
 export default function TermsPage() {
   return (

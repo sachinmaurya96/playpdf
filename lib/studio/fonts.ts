@@ -2,7 +2,9 @@
 // others are self-hosted OFL fonts (WOFF, one file per script) embedded into
 // exported PDFs. Text is split into runs by script, so each run is drawn with
 // a file that has its letters. Hindi (Devanagari), Cyrillic and Greek fall back
-// to a font that has them when the chosen font doesn't, on screen and in the PDF.
+// to a font that has them when the chosen font doesn't, on screen and in the PDF;
+// arrows, check marks, shapes, maths and other signs come from symbol fonts.
+import { SYMBOL_FONTS } from "./symbol-fonts.generated";
 import type { FontFamily } from "./types";
 
 export type Script = "latin" | "latin-ext" | "devanagari" | "cyrillic" | "greek";
@@ -26,7 +28,7 @@ export interface FontInfo {
 }
 
 const LATIN: Script[] = ["latin", "latin-ext"];
-const fallback = "'PP Noto Sans Devanagari', 'PP Roboto'";
+const fallback = ["'PP Noto Sans Devanagari'", "'PP Roboto'", ...SYMBOL_FONTS.map((f) => `'PP ${f.family}'`)].join(", ");
 const face = (family: string, generic: string) => `'PP ${family}', ${fallback}, ${generic}`;
 
 export const FONTS: Record<FontFamily, FontInfo> = {
@@ -88,6 +90,19 @@ export function scriptOf(cp: number): Script | null {
   return null;
 }
 
+/** The symbol font file that has a sign no text font has, if any. */
+export function symbolFile(cp: number): string | null {
+  return SYMBOL_FONTS.find((f) => f.ranges.some(([a, b]) => cp >= a && cp <= b))?.file ?? null;
+}
+
+/** The text with every character that no Studio font has replaced by a space. */
+export function encodable(text: string): string {
+  return [...text].map((ch) => {
+    const cp = ch.codePointAt(0)!;
+    return /\s/.test(ch) || scriptOf(cp) || symbolFile(cp) ? ch : " ";
+  }).join("");
+}
+
 /** The self-hosted file for one script of an embedded font. */
 export function fontFile(family: FontFamily, bold: boolean, italic: boolean, script: Script = "latin"): string | null {
   const f = FONTS[family];
@@ -120,7 +135,11 @@ export function fontRuns(family: FontFamily, bold: boolean, italic: boolean, tex
   const sourceFor = (ch: string): Omit<FontRun, "text"> => {
     const cp = ch.codePointAt(0)!;
     const s = scriptOf(cp);
-    if (!s) throw new UnsupportedText(ch);
+    if (!s) {
+      const file = symbolFile(cp);
+      if (file) return { file };
+      throw new UnsupportedText(ch);
+    }
     if (!f.slug) {
       // Standard fonts cover WinAnsi Latin; anything else comes from a fallback font.
       if (winAnsi(cp)) return { file: null, standard: family };
