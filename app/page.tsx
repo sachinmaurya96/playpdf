@@ -9,7 +9,12 @@ import { PrivacyPanel } from "@/components/landing/PrivacyPanel";
 import { Faq } from "@/components/landing/Faq";
 import { ToolCard } from "@/components/ui/ToolCard";
 import { popularTools, readyTools } from "@/lib/catalog";
+import { JsonLd } from "@/components/site/JsonLd";
+import { pageMetadata, SEO_PAGES } from "@/lib/seo";
+import { webApplication } from "@/lib/structured-data";
 import styles from "./page.module.css";
+
+export const metadata = pageMetadata("/");
 
 export default function HomePage() {
   const popular = popularTools();
@@ -21,7 +26,7 @@ export default function HomePage() {
       <main id="main">
         <section className={`container ${styles.hero}`} aria-labelledby="hero-title">
           <div className={styles.heroText}>
-            <p className="eyebrow">A private PDF workspace</p>
+            <p className="eyebrow">Free online PDF tools</p>
             <h1 id="hero-title" className={`display ${styles.heroTitle}`}>
               Play with PDFs, <span className={styles.accent}>not with your privacy.</span>
             </h1>
@@ -124,6 +129,12 @@ export default function HomePage() {
         </section>
       </main>
       <Footer />
+      <JsonLd data={webApplication({
+        path: "/",
+        name: "PlayPDF",
+        description: SEO_PAGES["/"].description,
+        features: ["Merge PDFs", "Split PDFs", "Edit PDFs", "Compress PDFs", "Convert PDFs", "Process documents on your device"],
+      })} />
     </>
   );
 }

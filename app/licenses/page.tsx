@@ -1,10 +1,7 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import { InfoPage } from "@/components/site/InfoPage";
 
-export const metadata: Metadata = {
-  title: "Open-source licences",
-  description: "Open-source software and fonts used by PlayPDF, with their licences.",
-};
+export const metadata = pageMetadata("/licenses/");
 
 const ROWS: [string, string, string, string][] = [
   ["PDF.js (pdfjs-dist)", "Rendering and reading PDFs", "Apache-2.0", "pdfjs-dist.txt"],

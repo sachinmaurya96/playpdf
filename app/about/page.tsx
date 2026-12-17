@@ -1,12 +1,9 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { InfoPage } from "@/components/site/InfoPage";
 import { plannedTools, readyTools } from "@/lib/catalog";
 
-export const metadata: Metadata = {
-  title: "About",
-  description: "PlayPDF is a privacy-first PDF workspace that runs in your browser.",
-};
+export const metadata = pageMetadata("/about/");
 
 export default function AboutPage() {
   const ready = readyTools().length;

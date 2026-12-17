@@ -10,10 +10,11 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "postbuild": "node scripts/postbuild.mjs",
+    "postbuild": "node scripts/postbuild.mjs && node scripts/check-seo.mjs",
     "postinstall": "node scripts/copy-vendor-assets.mjs",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
+    "seo:check": "node scripts/check-seo.mjs --expect-indexable",
     "test": "vitest run",
     "test:e2e": "playwright test",
     "serve": "node scripts/serve-static.mjs out 4173",

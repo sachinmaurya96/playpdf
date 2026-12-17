@@ -1,7 +1,10 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { THEME_INIT_SCRIPT } from "@/components/site/ThemeToggle";
-import { IS_INDEXABLE, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
+import { SITE_NAME, SITE_URL } from "@/lib/site";
+import { pageMetadata } from "@/lib/seo";
+import { siteStructuredData } from "@/lib/structured-data";
+import { JsonLd } from "@/components/site/JsonLd";
 import "./globals.css";
 
 const inter = localFont({
@@ -19,15 +22,23 @@ const serif = localFont({
 });
 
 export const metadata: Metadata = {
-  metadataBase: SITE_URL ? new URL(SITE_URL) : undefined,
+  ...pageMetadata("/"),
+  metadataBase: new URL(SITE_URL),
   title: {
-    default: `${SITE_NAME} — Private PDF tools that run in your browser`,
+    default: `Free Online PDF Tools: Edit, Merge & Convert | ${SITE_NAME}`,
     template: `%s | ${SITE_NAME}`,
   },
-  description: SITE_DESCRIPTION,
   applicationName: SITE_NAME,
   referrer: "no-referrer",
-  robots: IS_INDEXABLE ? { index: true, follow: true } : { index: false, follow: false },
+  category: "technology",
+  icons: {
+    icon: [{ url: "/favicon.ico", sizes: "48x48", type: "image/x-icon" }],
+    apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
+  },
+  verification: {
+    google: process.env.GOOGLE_SITE_VERIFICATION || undefined,
+    other: process.env.BING_SITE_VERIFICATION ? { "msvalidate.01": process.env.BING_SITE_VERIFICATION } : undefined,
+  },
   formatDetection: { telephone: false, email: false, address: false },
 };
 
@@ -51,6 +62,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           Skip to content
         </a>
         {children}
+        <JsonLd data={siteStructuredData()} />
       </body>
     </html>
   );

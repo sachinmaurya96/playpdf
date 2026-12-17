@@ -1,10 +1,7 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import { InfoPage } from "@/components/site/InfoPage";
 
-export const metadata: Metadata = {
-  title: "Accessibility",
-  description: "How PlayPDF supports keyboard, screen reader and low-vision use, and its known limitations.",
-};
+export const metadata = pageMetadata("/accessibility/");
 
 export default function AccessibilityPage() {
   return (

@@ -1,15 +1,19 @@
-import type { Metadata } from "next";
 import { Studio } from "@/components/studio/Studio";
+import { JsonLd } from "@/components/site/JsonLd";
+import { pageMetadata, SEO_PAGES } from "@/lib/seo";
+import { webApplication } from "@/lib/structured-data";
 import "./fonts.generated.css";
-import { absoluteUrl } from "@/lib/site";
 
-export const metadata: Metadata = {
-  title: "PlayPDF Studio: Private PDF Editor in Your Browser",
-  description:
-    "Edit PDFs without uploading them: add text, images, shapes, signatures and notes, highlight and redact, reorder and rotate pages, then export. Everything runs on your device.",
-  alternates: absoluteUrl("/studio/") ? { canonical: absoluteUrl("/studio/") } : undefined,
-};
+export const metadata = pageMetadata("/studio/");
 
 export default function StudioPage() {
-  return <Studio />;
+  return <>
+    <Studio />
+    <JsonLd data={webApplication({
+      path: "/studio/",
+      name: "PlayPDF Studio",
+      description: SEO_PAGES["/studio/"].description,
+      features: ["Add text and images", "Annotate PDFs", "Sign PDFs", "Redact content", "Reorder and rotate pages"],
+    })} />
+  </>;
 }
